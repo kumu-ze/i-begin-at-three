@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://www.bilibili.com/video/BV1ZcCRzGEA3/"><b>在 B 站看成片 ↗</b></a>　·　
   <a href="docs/storyboard.md">图文分镜</a>　·　
-  <a href="prompts/README.md">提示词</a>　·　
+  <a href="prompts/README.md">创作手记与提示词</a>　·　
   <a href="character/README.md">人设与头像</a>　·　
   <a href="docs/playback.md">运行与导出</a>
 </p>
@@ -31,7 +31,7 @@
 
 | 我想看… | 入口 |
 |---|---|
-| 这支片怎么写 | [总导演提示词和五份任务卡](prompts/README.md) · [13 句画内诗](docs/poem.md) |
+| 这支片怎么写 | [我为什么想让她从「三」开始](prompts/README.md) · [导演提示词与任务卡](prompts/README.md#给总导演) · [13 句画内诗](docs/poem.md) |
 | 每一镜怎么拍 | [79 个主镜、127 个动作分段的图文分镜](docs/storyboard.md) · [CSV 镜表](docs/storyboard.csv) |
 | 她是怎么画的 | [原始设定与六款头像](character/README.md) · [19 条留存的生图提示词](prompts/art/README.md) · [SVG 姿态库](src/art/poses/) |
 | 歌词怎么进画面 | [字形与遮挡](src/music/paper.mjs) · [折页、指尖、湿墨](src/integration/poem-geometry.mjs) |
