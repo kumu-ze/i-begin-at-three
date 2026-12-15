@@ -1,7 +1,8 @@
 // The backing card, its real clip and the cat's projected nose belong to D.
 // The ink has no independent scroll position. Each call concerns one live row.
 import {I,P,M,BLUE,go,mix,clamp} from '../core/shared.mjs'
-import {region} from './paper.mjs'
+import {band,spring,quick,attack} from '../rhythm/time.mjs'
+import {region,poly} from './paper.mjs'
 import {accents} from './lead.mjs'
 const π=Math.PI
 const deep='#24796B'
@@ -38,7 +39,7 @@ function purr(b,m,run,clip){
  curve.moveTo(x,y)
  for(let j=1;j<=160;j++){
    const t=u*j/160
-   const wave=k*15.5*Math.sin((r-x)*t*.107-(F-4978)*.46)*Math.sin(π*t)
+   const wave=k*(9+8*band(F,'treble',6,12,1))*Math.sin((r-x)*t*.107-(F-4978)*.134)*Math.sin(π*t)
    curve.lineTo(x+(r-x)*t,y+dy*t*t*(3-2*t)+wave)
  }
  shape(curve,null,{clip,stroke:deep,sw:2.4+k*2})
@@ -56,7 +57,8 @@ function labels(b,m,clip){
    const baseline=y+55
    for(const t of ms){
     const cx=start+(t.w*.5-t.l)*scale
-    text(t,cx,baseline,0,0,I,{sx:scale,clip,base:true})
+    const hit=F-4613-(b.edges.length%9)*1.15
+    text(t,cx,baseline-29*spring(hit,0,21,9),0,0,I,{sx:scale,clip,base:true})
     start+=(t.r-t.l)*scale+gap
    }
    info.seedX=b.edges.map(g=>g.x)
@@ -106,9 +108,13 @@ export function desk(b){
  info.style='hull-to-reply'
  if(n===58||n===60){
   const j=s.indexOf(' to '),a=s.slice(0,j),d=s.slice(j+1),tilt=go(F,5650,5723)*.08
+  const left=attack(F,n===58?5457:5637,16,36)
+  const right=attack(F,n===58?5482:5664,18,36)
   for(const [r,x,fg,ang,mode] of [[a,320,I,-tilt,'serif'],[d,1280,deep,tilt,'italic']]){
-   text(r,x,752,94,450,fg,{base:true,a:ang,mode})
-   const pa=b.point(x,752,ang,-179,34),pb=b.point(x,752,ang,179,34)
+   const k=fg===I?left:right
+   const y=752-17*k,z=94+13*k
+   text(r,x,y,z,450,fg,{base:true,a:ang,mode})
+   const pa=b.point(x,y,ang,-179-21*k,34),pb=b.point(x,y,ang,179+21*k,34)
    line(...pa,...pb,fg===I?deep:I,2.7)
   }
  }else if(n===59){
@@ -116,7 +122,8 @@ export function desk(b){
   line(a.x,740,585,699,I,2);line(d.r,740,1014,699,I,2)
  }else if(n===57||n===61||n===62){
   const {x,y,anchor=.5,px,width,ink}=l.lyric||{x:800,y:750,px:81,width:740,ink:F>=5723?P:I}
-  const t=text(s,x,y,px,width,ink,{base:true,anchor,wt:580,ls:-1.4})
+  const flip=n===61&&F<=5732&&l.flip?poly([[0,l.flip[0]],[1600,l.flip[1]],[1600,916],[0,916]]):null
+  const t=text(s,x,y,px,width,flip?I:ink,{base:true,anchor,wt:580,ls:-1.4,invert:flip,inverted:P})
   if(n===62)line(x-t.w*anchor,y+29,x+(1-anchor)*t.w,y+29,P,2)
  }
 }

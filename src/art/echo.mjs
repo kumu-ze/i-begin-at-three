@@ -1,3 +1,4 @@
+import {lidShape,inkLids,fringe} from './eyelid.mjs'
 import {I,P,M,R,sat,smooth,pulse,bell,rad,mix,turn} from './vector.mjs';
 import {headwind} from './headwind.mjs';
 import {pin,track} from './expressions.mjs';
@@ -12,12 +13,17 @@ export function retina(p,opt){
   const rim=smooth(990,1448,x)*smooth(625,793,Y);
   return [x,Y+lift*rim];
  };
- p.plate('K01',flex);
- // Iris, pupil, two rings and the insertion point are clipped independently
- // of the lids. Keep the diagonal fringe above the glint.
- p.clip('orbital','M202 475Q249 314 427 308Q553 291 597 471L633 579Q577 706 385 710Q224 667 202 581Z',()=>{
-   p.o('orbital-paper',406,503,212,205,P);
-   p.g('iris',409+gaze,508+y,1,0,()=>{
+ // Lift out the traced lower lash, old iris and catchlight so that a blink
+ // never reveals a second contour underneath the animated one.
+ p.plate('K01',flex,(layer,n)=>{
+   if(layer==='paper')return ![93,131].includes(n.id)
+   if(layer==='vermilion')return n.id!==3
+   return layer!=='mint'||!(n.a>188&&n.c<720&&n.b>300&&n.e<792)
+ })
+ const lids=lidShape(close)
+ p.p('skin','M154 538 Q193 370 326 319 Q406 288 507 309 Q610 335 652 407 L676 384 Q714 414 706 509 Q677 635 574 697 L393 732 Q239 694 211 600 L193 564 Z',P)
+ if(lids.open>0)p.clip('orbital',lids.aperture,()=>{
+    p.g('iris',409+gaze,508+y,1,0,()=>{
     p.o('mint',-7,-3,193,197,M);
     for(const r of [116,157]){
      let d='';
@@ -27,7 +33,7 @@ export function retina(p,opt){
      }
      p.p('discrete-arc',d,P);
     }
-    const diameter=post?track(F,9487,66,9503,87,9522,68):track(F,143,72,196,66,226,77,268,71);
+    const diameter=opt.pupil??(post?track(F,9487,66,9503,87,9522,68):track(F,143,72,196,66,226,77,268,71));
     p.o('pupil',0,0,diameter,diameter,I);
     p.g('reflection',-gaze*.47,-y*.34,1,0,()=>{
      p.p('star','M-53 -140L-45 -74 8 -67 -45 -61 -53 21 -58 -61 -126 -67 -59 -72Z',P);
@@ -35,31 +41,31 @@ export function retina(p,opt){
     });
    });
  });
- if(close>0){
-   const T=295+213*close,B=719-211*close;
-   p.p('upper-lid',`M184 487Q227 349 309 298L439 282 575 301 696 357 722 451 685 ${T+30*(1-close)}Q438 ${T-62*(1-close)} 184 ${T+70*(1-close)}Z`,P);
-   p.p('lower-lid',`M172 ${B}Q432 ${B-29*(1-close)} 715 ${B-61*(1-close)}L771 584 747 674 596 787 316 788 153 744Z`,P);
-   p.p('upper-lashes',`M157 ${T+75*(1-close)}Q362 ${T-69*(1-close)-28} 699 ${T-9}L776 ${T-26} 728 ${T+6} 771 ${T+19} 637 ${T+11}Q370 ${T-46*(1-close)+5} 157 ${T+75*(1-close)}Z`,I);
-   p.p('lower-lashes',`M225 ${B}Q404 ${B-7*(1-close)} 692 ${B-91*(1-close)}Q549 ${B-19*(1-close)+8} 225 ${B}Z`,I);
- }
- p.p('front-lock','M395 275Q324 422 161 631Q265 491 332 315Z',I);
+ inkLids(p,lids,I,R)
+ p.p('front-lock',fringe,I);
  pin(p,1019,15,156,2);
  return {flex};
 }
 // The active eye closes once *after* it recognises the echo in C66. The old
 // witness remains on her closed master. A sweep of paper covers the green iris.
 function blinkEcho(p,flex,amount){
- const k=sat(amount), [x,y]=flex(1139,308);
- const l=mix(323,385,k),a=mix(291,377,k),b=mix(286,346,k),r=mix(305,313,k);
+ const k=sat(amount||0),[x,y]=flex(1139,308);
+ // Keep the traced iris fixed below a single, continuous upper fold. Use
+ // the identical stroke at either end of the blink to avoid a lash swap.
+ const l=mix(321,386,k),a=mix(288,373,k),b=mix(284,360,k),r=304+3*k
+ const m=`M1081 ${l} C1101 ${a} 1164 ${b} 1182 ${r}`
  p.g('blink-alive',x-1139,y-308,1,0,()=>{
-   p.p('upper-fold',`M1041 294Q1096 253 1168 262L1194 291 1195 ${r}C1163 ${b} 1101 ${a} 1070 ${l}L1040 ${l+15}Z`,P);
-   p.p('outer-lash',`M1042 ${l+9}L1060 ${l-11} 1044 ${l-21}Q1071 ${l-19} 1081 ${a-16}L1083 ${a-9}C1110 ${a-25+21*k} 1175 ${b-11} 1194 ${r-7}L1198 ${r+2}C1168 ${b+2} 1101 ${a+3} 1074 ${l+5}L1078 ${l+12} 1066 ${l+5}Z`,I);
- });
+   p.p('upper-fold',`M1044 290 Q1102 262 1168 269L1184 302L1182 304C1164 ${b} 1101 ${a} 1081 ${l}L1061 ${l+20}L1043 342Z`,P)
+   p.p('crease','M1055 286Q1082 256 1124 264Q1073 264 1055 286Z',I)
+   p.p('lash-hairline',m,null,I,1.8)
+   p.p('outer-lash',m+` Q1194 284 1215 282Q1190 286 1180 282C1154 ${b-18+13*k} 1107 ${a-19+14*k} 1071 ${l-18+13*k}Q1058 ${l-14+12*k} 1043 ${l-21+14*k}Q1050 ${l-16+18*k} 1070 ${l-14+15*k}Q1061 ${l-1+6*k} 1046 ${l+9}Q1062 ${l+9} 1074 ${l-5+6*k}L1068 ${l+6}Z`,I)
+   p.p('lash',`M1090 ${l-20+13*k}Q1074 ${l-21+16*k} 1076 ${l-34+22*k}Q1085 ${l-22+13*k} 1105 ${l-27+18*k}Z`,I)
+ })
 }
 // K04: old self remains asleep. The live eye tracks a face, never a camera.
 export function twins(p,opt){
- const F=opt.F??10009,hit=F<9985;
- const tension=hit?smooth(9321,9359,F):pulse(9985,10014,10104,F);
+ const F=opt.F??10009,hit=F<9753;
+ const tension=hit?smooth(9321,9359,F):pulse(9966,10024,10104,F);
  const breath=hit?0:smooth(10020,10151,F);
  const pale=hit?0:smooth(10010,10123,F);
  const eye=opt.gazeX??(hit?-4*tension:track(F,9985,3,10011,-4,10087,-6,10162,-2));
@@ -81,7 +87,7 @@ export function twins(p,opt){
    const left=side==='left';
    p.clip(side,left?'M0 0H828V941H0Z':'M828 0H1672V941H828Z',()=>{
     p.plate('K04',flex,(g,c)=>g!=='vermilion'&&!(g==='paper'&&[6,9,24].includes(c.id)),{},side);
-    if(!left&&opt.blink>0)blinkEcho(p,flex,opt.blink);
+    if(!left&&!hit)blinkEcho(p,flex,opt.blink);
     if(!left)pin(p,...flex(1402,183),83,-14);
    });
  };
@@ -103,9 +109,22 @@ export function distant(p,id,opt){
     // The last curl is tied to the paper bow. A delayed crest travels from
     // neck to tip, damping out at the boat. Neither shoe slides on the shadow.
     const reach=smooth(1142,734,x)*smooth(166,339,x)*smooth(268,553,y);
-    const p=(F-10562)*.048+(x-1125)*.009;
-    const gust=opt.saltAir?reach*(Math.sin(p)*31+Math.sin(p*.54+.6)*15):0;
-    const soft=opt.saltAir?shoulder*(4.3*Math.sin(.046*(F-10586))-3):0;
+    const p=(F-10562)*.032+(x-1125)*.008;
+    const gust=opt.saltAir?reach*(Math.sin(p)*17+Math.sin(p*.54+.6)*9):0;
+    const soft=opt.saltAir?shoulder*(2.4*Math.sin(.028*(F-10586))-1.3):0;
+    if(opt.sea){
+      if(y>895)return [x,y]
+      const {body,push,jets}=opt.sea
+      const lag=19.99*sat((1166-x)/1000)
+      const j=Math.floor(lag)
+      const snap=reach*mix(jets[j],jets[j+1],lag-j)*mix(.75,1.26,smooth(420,760,y))
+      const atRest=smooth(135,225,y)*smooth(471,327,y)*smooth(1091,1204,x)
+      const sleeve=smooth(259,353,y)*smooth(461,356,y)*smooth(1026,1190,x)
+      const cuff=1-smooth(1,92,Math.abs(x-1330))
+      return [x+scarf*11*impulse+gust*.25+.27*snap-4*atRest*body-8*cuff*sleeve*body,
+        y+scarf*mix(13,23,smooth(412,637,y))*impulse+shoulder*6*breath+gust+soft+snap+
+          7.9*atRest*body-4.2*sleeve*push-4*cuff*sleeve*body]
+    }
     return [x+scarf*11*impulse+gust*.25,y+scarf*mix(13,23,smooth(412,637,y))*impulse+shoulder*6*breath+gust+soft];
   }else if(lake){
     const scarf=smooth(637,1130,x)*smooth(656,717,y)*smooth(935,887,y);
@@ -123,7 +142,26 @@ export function distant(p,id,opt){
   }
   return [x+3*head*breath,y-4*head*breath-scarf*(late?8:17)*impulse];
  }
- p.plate(id,flex);
+ if(id==='K02'&&opt.draftWind){
+   // One floor vanishing point. The two cast shadows share the feet with
+   // the character and move under the same projection as the window.
+   p.plate(id,flex,(g,n)=>g==='paper'?n.id<20:g!=='mint'||n.id<81)
+   const project=(x,y)=>754+(x-754)*(y-435)/(697-435)
+   const strip=(a,b,z=941)=>'M'+a+' 697H'+b+'L'+project(b,z)+' '+z+'H'+project(a,z)+'Z'
+   p.p('light-from-page',strip(383,1180),P)
+   p.p('shadow-left',strip(467,498),I)
+   p.p('shadow-right',strip(505,529),I)
+   p.p('page-edge',strip(378,381),M)
+   p.p('quiet-edge',strip(1182,1184.3),M)
+   p.p('shoe-key','M485 671L485 682 471 694 481 694 488 682 488 671Z M517 670L518 685 526 694 521 694 515 686Z',M)
+   const run=smooth(375,475,F),stop=1-smooth(488,530,F)
+   if(stop>0){
+     const y=618+68*run
+     const x=61+1124*(1-stop)
+     p.p('horizon-left','M0 '+y+'H'+Math.min(458,462*stop)+'L0 '+(y+1.9)+'Z',M)
+     p.p('horizon-right','M'+(548+x-61)+' '+y+'H1672V'+(y+2.1)+'Z',M)
+   }
+ }else p.plate(id,flex);
  if(lake){
   p.p('plate-without-boat','M1389 594H1526L1529 664 1455 664 1413 662Z',I);
   p.p('wake','M1300 667L1499 655 1404 667Z',M);
@@ -131,6 +169,10 @@ export function distant(p,id,opt){
  }
  if(quiet){
   p.p('plate-without-boat','M82 788H196L194 830 171 838 174 854H80Z',P);
+  if(opt.water && p.ctx){
+    opt.water(p.ctx,F)
+    p.plate(id,flex,(name,a)=>name==='mint'&&a.id===32,{},'streamers')
+  }
   pin(p,...flex(1321,255),17,3);
  }
  return {flex};

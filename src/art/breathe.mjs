@@ -1,5 +1,5 @@
 import {I,M,P,R,sat,smooth,pulse,bell,mix,rad,turn} from './vector.mjs';
-import {pin,track,eye} from './expressions.mjs';
+import {pin,track} from './expressions.mjs';
 // The fingertip stops squeezing before the wrist travels down. The coat cuff
 // has its own length so no forearm stump appears at the bottom of the frame.
 function releaseHand(p,v){
@@ -21,6 +21,42 @@ function releaseHand(p,v){
     p.p('edge','M430 1036Q485 1014 579 1075L592 1049Q500 975 440 1021Z',I);
   });
  });
+}
+// Same iris size in depth, foreshortened sockets. The fringe hides only the
+// temple corner of the far eye. Both lids come to rest on the same arc.
+export function listeningEye(p,v,far){
+ const a=sat((1-v.blink)/.81),d=1-a
+ const k=far ? .75 :.92,sign=far?-1:1
+ const left=8+4*d,right=4+5*d,up=mix(25,-30,a),low=up+49*a
+ const top=`M-54 ${left} C-29 ${up} 26 ${up-4*a} 54 ${right}`
+ const back=`C26 ${low-4*a} -29 ${low} -54 ${left}Z`
+ const hole=top+back
+ p.g(far?'listening-far':'listening-near',far?428:586,far?561:486,sign*k,rad(far?-28:-19),()=>{
+    if(a>.001){
+      p.clip('listening-open',hole,()=>{
+        p.p('paper',hole,P)
+        const x=sign*(v.gazeX*14-(far?0:2)),y=2+v.gazeY*6
+        p.g('look',x,y,sign,0,()=>{
+          p.o('limbus',0,0,far?27:26,29,I)
+          p.o('iris',0,1,far?25:24,27,M)
+          p.p('shade','M-28 -2Q0 -16 28 -4V-32H-28Z',I)
+          p.o('pupil',0,-2,6.5,11.5,I)
+          p.o('catchlight',-5,-9,4.8,5.1,P)
+          p.o('glint',8,-3,1.7,1.7,P)
+          p.p('water','M-19 5 Q-16 13 -6 16 Q-18 16 -19 5Z',P)
+        },1)
+      })
+      p.p('edge',`M54 ${right} C26 ${low-4*a} -29 ${low} -54 ${left} C-29 ${low+.45*a} 27 ${low-.8*a} 54 ${right}Z`,I)
+      for(const t of [.62,.78,.9]){
+        const q=1-t,x=-54*q**3-87*q*q*t+78*q*t*t+54*t**3,y=left*q**3+3*q*t*(low-4*a*t)+right*t**3
+        p.p('fine-lash',`M${x-2*a} ${y} l${6*a} ${6*a} -${2*a} -${7*a}Z`,I)
+      }
+    }
+    const edge=right-d*4
+    p.p('upper',top+` Q64 ${edge-1} 71 ${edge-9} L58 ${edge-6} Q63 ${edge-7} 67 ${edge-16} L52 ${edge-12} Q56 ${edge-16} 58 ${edge-22} Q49 ${edge-14} 39 ${edge-16} C18 ${up-10} -25 ${up-12} -54 ${left} Z`,I)
+    p.p('outer-taper',`M48 ${edge-7} Q52 ${edge-1} 68 ${edge+2} Q53 ${edge+5} 44 ${edge-1}Z`,I)
+    if(a>.001)p.p('crease',`M-48 ${up+16} Q-31 ${up-3} -7 ${up-5} Q-30 ${up-3-3*a} -48 ${up+16}Z`,I)
+ },far ? .83 : .87)
 }
 export function breathe(p,opt){
  const F=opt.F??12108,t=(...k)=>track(F,...k);
@@ -52,17 +88,12 @@ export function breathe(p,opt){
  };
  p.plate('A06',flex,(g,c)=>g==='mint'?[1,12,59,60,61,62,65,66].includes(c.id):!(g==='paper'&&[2,22,23].includes(c.id)),{},'rest',{ink:3.35});
  p.around('chin',nx,ny,a,0,v.nod,()=>{
-   p.p('far-temple','M386 559Q419 568 462 537L472 554 414 607Z',P);
+   p.p('far-temple','M398 555Q431 551 459 535L476 563 422 603Z',P);
    p.p('near-temple','M503 518L517 459 589 437 619 456 650 436 636 462 671 491 627 513 536 559Z',P);
-   if(v.blink<.99){
-    eye(p,'open',586,486,.91,-23,false,v,.81);
-    eye(p,'half',426,567,.53,-25,true,v,.66);
-   }else{
-    p.p('resting-eye','M525 523Q589 501 650 439L632 459 648 459 630 471 632 480 615 479 608 491 602 488 584 506 582 501 554 521 559 510Z',I);
-    p.p('resting-far','M379 560Q410 580 466 544L447 560 455 560 430 578 432 571 409 588 411 581 396 584Z',I);
-   }
-   p.p('stray','M569 397Q620 482 684 489Q663 484 640 468Q613 453 582 399Z',I);
-   p.p('crease','M517 498Q535 474 584 470Q543 480 517 498Z',I);
+   listeningEye(p,v,true)
+   listeningEye(p,v,false)
+   p.p('fringe-left','M365 527 Q392 554 402 587 Q388 574 381 566 L365 578Z',I)
+   p.p('stray','M568 392Q620 482 684 489Q655 486 629 455Q607 430 582 388Z',I)
    p.p('mouth-cover','M525 640L612 612 625 633 577 675 528 672Z',P);
    p.p('smile',`M538 655Q563 ${648+16*v.smile} 612 ${643-18*v.smile}Q576 ${657+10*v.smile} 538 660Z`,I);
    pin(p,736,284,62,7);

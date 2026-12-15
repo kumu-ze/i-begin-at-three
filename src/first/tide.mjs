@@ -1,6 +1,7 @@
 // C10-C16. The contact and the reflected hull are sampled from the
 // very same height function as the letters. All timing is absolute.
 import {I,M,P,D,BLUE,pi,tau,mix,go,out,pulse,clamp,at,save,clip,fade,rect,dot,arc,path,line,curve,below,rand,stage} from './kit.mjs'
+import {key,spring,attack} from '../rhythm/time.mjs'
 const {sin,cos,atan}=Math
 function taper(c,x0,x1,height,thickness,col){
  if(x1-x0<1)return
@@ -40,10 +41,10 @@ export function touch(c,F,w,hand){
  save(c,()=>{
    below(c,w.height)
    fade(c,on,()=>{
-    for(const [j,start] of [2221,2259,2314,2369,2425].entries()){
+    for(const [j,start] of [2228,2257,2313,2368,2424].entries()){
       if(F<start||F>start+112)continue
       const t=(F-start)/112,r=13+458*t,q=1-(1-t)**2
-      const ox=[651,742,1021,1147,1014][j]+39*t
+      const ox=[648,754,1020,1149,930][j]+39*t
       fade(c,1-q*q,()=>{
         for(let n=0;n<3;n++){
           const d=r-18*n
@@ -135,7 +136,7 @@ export function shiver(c,f,ship,amount){
    // Ordinary bow spray is deliberately small. It gains height at the
    // current reversal and again when the paper climbs over the large lip.
    const kick=pulse(F,2588,2621,2664)+pulse(F,2717,2760,2819)+pulse(F,2966,3013,3076)
-   for(let j=0;j<25;j++){
+   for(let j=0;j<14;j++){
      const p=(rand('wake',j)+t*(.018+j%5*.002))%1
      const life=sin(pi*p)
      const leading=j%4===0
@@ -208,7 +209,9 @@ export function blind(c,f){
 export function timepiece(c,F,x,y,r,tilt){
  const turn=go(F,3118,3189),back=go(F,3189,3276),out=go(F,3284,3339)
  const open=go(F,3118,3148)*(1-out)
- const spin=-2.1+turn*4.6-back*6.75-1.44*out
+ const spin=key(F,[[3118,-2.1],[3144,-.15,'start'],[3152,.18,'drop'],[3167,.42],
+   [3172,2.52,'rush'],[3188,2.43,'snap'],[3199,.23,'start'],[3216,-.21,'drop'],
+   [3227,-1.72,'rush'],[3246,-2.18,'drop'],[3254,-4.48,'rush'],[3268,-4.25,'snap'],[3339,-5.69]])
  const radius=r+38
  fade(c,open,()=>{
    save(c,()=>{
@@ -228,7 +231,8 @@ export function timepiece(c,F,x,y,r,tilt){
    save(c,()=>{
       c.arc(x,y,r-11,0,tau);c.clip()
       const v=319+96*turn-157*back
-      const h=z=>y+118+63*sin(F*.057-.28)+.55*tilt*(z-x)+18*sin(z*.013-spin)
+      const shock=-19*attack(F,3199,32,48)
+      const h=z=>y+118+63*sin(F*.057-.28)+.74*tilt*(z-x)+(18+shock*.38)*sin(z*.013-spin)+shock
       below(c,h,M)
       for(let j=0;j<5;j++)curve(c,x-r,x+r,z=>h(z-10*j)+11*j,BLUE,j===0?3.2:1.4)
    })
@@ -238,7 +242,8 @@ export function timeBackground(c,F){
  if(F<3189)return
  const lead=go(F,3189,3250),shift=go(F,3240,3320),end=go(F,3315,3339)
  const bottom=go(F,3192,3258)
- const edge=x=>921-bottom*141+(x-700)*.096+38*sin(.007*x-F*.047)-end*412
+ const floor=45*attack(F,3254,43,60)
+ const edge=x=>921-bottom*141+(x-700)*.096+38*sin(.007*x-F*.047)-end*412-floor*(.87+.35*sin(.008*x))
  below(c,edge,M)
  fade(c,1-end,()=>{
     for(let i=0;i<10;i++)curve(c,0,1600,x=>edge(x)+7+i*12+(13+i)*sin(x*.005+i*.13+.068*F),BLUE,i%4?1.3:3.2)

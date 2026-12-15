@@ -1,5 +1,21 @@
 import {I,M,P,R,sat,smooth,pulse,bell,mix,rad,turn} from './vector.mjs';
 import {anchors} from './anchors.mjs';
+// Vowel and lip keys for the first promise, measured on the song timeline.
+// Jaw opening, rounding and teeth move independently. The final M is a seal.
+export function promiseVoice(F){
+ const t=(...keys)=>track(F,...keys)
+ const mouth=t(5723,0,5734,.08,5742,.56,5756,.63,5765,.31,
+   5773,.12,5784,.38,5792,.16,5799,0,5805,0,5814,.87,5820,.72,5826,.31,
+   5834,.81,5845,.73,5853,.42,5861,.02,5868,0,
+   5879,.39,5887,.29,5899,.76,5907,.48,5915,.09,5920,.10,
+   5929,.33,5936,.24,5945,.70,5950,.57,5957,0,5966,0,
+   5973,.19,5980,.58,5990,.39,6000,.02)
+ const round=t(5726,0,5740,.83,5756,.85,5773,.26,5788,0,5820,0,
+   5833,.88,5844,.91,5862,.17,5878,.9,5894,0,5919,0,5929,.89,5940,.05,5968,0,5981,.85,5998,0)
+ const teeth=t(5764,0,5773,.91,5787,.72,5798,0,5808,.21,5825,.1,
+   5837,0,5866,.08,5879,.16,5890,.47,5901,.54,5916,1,5926,.12,5934,.24,5944,.45,5954,0,5967,.69,5977,0)
+ return {mouth,round,teeth}
+}
 // Key spacing is in 60p file frames. Gaze is signed, blink=1 is closed.
 export const track=(t,...a)=>{
  if(t<=a[0])return a[1];
@@ -29,6 +45,7 @@ export function acting(id,opt={}){
     // Four syllables. The echo gets through this sentence; the new face cannot.
     const s=d-(echo?27:24);
     mouth=track(s,-1,0,7,.69,14,.48,23,.04,32,.32,39,.27,46,.10,56,.68,67,.5,73,.14,82,.44,98,.04,106,0);
+    if(!echo)mouth=promiseVoice(F).mouth
     blink=echo?smooth(13,23,d):bellAt(d,140);
     gazeY-=.54*smooth(44,70,d);
     brow=.9*yes-.55*smooth(90,139,d);smile-=mouth*.3;
@@ -83,9 +100,13 @@ export function eye(p,label,x,y,k,angle,flip,v,aspect=1,reflect=0,laugh=0){
  const open=1-sat(v.blink),gx=v.gazeX*(flip?-1:1),gy=v.gazeY;
  p.g(label,x,y,flip?-k:k,rad(angle),()=>{
    const q=mix(27-45*laugh,-39,open), y0=mix(13,1,open),y1=mix(11,9,open),base=mix(26-43*laugh,36,open);
-   const lid='M-58 '+y0+'C-27 '+q+' 32 '+(q-3)+' 58 '+y1;
-   const socket=lid+'C43 '+(base+3)+' -26 '+(base-2)+' -58 '+y0+'Z';
-   if(open>.08){
+   const shut=1-open,fan=smooth(.07,.81,open)
+   const start=y0+shut,end=y1+5*shut,mid=q+10*shut,tip=q-3+14*shut
+   const lid=`M-58 ${start}C-27 ${mid} 32 ${tip} 58 ${end}`
+   const loL=mix(mid,base-2,open),loR=mix(tip,base+3,open)
+   const floor=`C${32+11*open} ${loR} ${-27+open} ${loL} -58 ${start}`
+   const socket=lid+floor+'Z'
+   if(open>.001){
     p.clip('lid-aperture',socket,()=>{
       p.p('sclera',socket,P);
       p.g('gaze',-4+gx*16,2+gy*8,1,0,()=>{
@@ -99,19 +120,41 @@ export function eye(p,label,x,y,k,angle,flip,v,aspect=1,reflect=0,laugh=0){
        }
       });
     });
-    const b=base-6;
-    p.p('rim',`M-56 ${y0+1}C-26 ${base-2} 42 ${base+3} 58 ${y1}C48 ${base+4} -26 ${base+2} -56 ${y0+1}Z`,I);
-    p.p('lower-lashes',`M18 ${b-1}l14 9 -3 -10 13 -2 9 8 -2 -11 11 4 -6 -10Z`,I);
+    p.p('rim',`M58 ${end}${floor} C-26 ${loL+4*open} 48 ${loR+open} 58 ${end}Z`,I)
+    if(fan>0)p.g('lower-taper',35,base-6,fan,0,()=>p.p('lower-lashes','M-17 -1l14 9 -3 -10 13 -2 9 8 -2 -11 11 4 -6 -10Z',I))
    }
-   if(open<.23){
-     p.p('sleep',lid+`Q71 ${y1-2} 81 ${y1-13}Q72 ${y1-1} 59 ${y1+4}L73 ${y1+4}Q61 ${y1+9} 46 ${y1+10}L54 ${y1+17}Q36 ${y1+14} 30 ${y1+16}C5 ${q+12} -39 ${q+4} -58 ${y0+1}Z`,I,I,1.4);
-     return;
-   }
-   p.p('lash',lid+`L75 ${y1-8} 63 ${y1-10} 82 ${y1-18}Q66 ${y1-16} 49 ${q*.6}L58 ${q*.6-11}Q49 ${q*.6-4} 37 ${q*.6-7}L45 ${q*.6-18}Q33 ${q*.6-10} 25 ${q*.6-11}C-4 ${q-13} -38 ${q-8} -58 ${y0}Z`,I);
-   if(open>.36)p.p('crease',`M-51 ${q+5}Q-19 ${q-17} 6 ${q-15}Q-32 ${q-16} -51 ${q+5}Z`,I);
+   // One contour follows the open and closed poses. The fan turns outward
+   // continuously. No frame swaps the lower silhouette for a different lash.
+   const d=(closed,raised)=>mix(closed,raised,fan)
+   const wing=`L${d(74,75)} ${d(y1-3,y1-8)} ${d(73,63)} ${d(y1-6,y1-10)} ${d(81,82)} ${d(y1-13,y1-18)}
+     Q${d(72,66)} ${d(y1-3,y1-16)} ${d(52,49)} ${d(y1+1,q*.6)}
+     L${d(62,58)} ${d(y1-5,q*.6-11)}Q${d(53,49)} ${d(y1-3,q*.6-4)} ${d(39,37)} ${d(.61*q+.39*y1-2,q*.6-7)}
+     L45 ${d(.61*q+.39*y1-5,q*.6-18)} Q33 ${d(q-5,q*.6-10)} 25 ${d(q-4,q*.6-11)}
+     C-4 ${q-13*open} -38 ${q-8*open} -58 ${y0}Z`
+   p.p('lash',lid+wing,I)
+   if(fan>.001)p.g('fold',-21,q-5,fan,0,()=>p.p('crease','M-30 10Q2 -12 27 -10Q-11 -11 -30 10Z',I))
  },k*aspect);
 }
+function sungPromise(p,v){
+ const {round,teeth}=promiseVoice(v.F),a=sat(v.mouth)
+ const w=31-11.7*round+2*a,u=2.2-8.8*a,b=4.6+21.4*a,h=2-3.8*v.smile+round*2
+ p.g('sung-response',482,515+1.7*a,1,rad(-21),()=>{
+   const contour=`M-${w} 1 C-${w*.62} ${u+1} ${w*.65} ${u} ${w} ${h}
+    C${w*.77} ${b} -${w*.58} ${b} -${w} 1Z`
+   p.p('lips',contour,I)
+   if(a>.001)p.clip('inside',contour,()=>{
+     const edge=.48*u+1.4,show=teeth*(2.4+3.1*a)*smooth(0,.2,a)
+     if(show>0)p.p('teeth',`M-${w*.69} ${edge+1} Q-1 ${edge-1} ${w*.69} ${edge-1}
+       Q0 ${edge+show*2} -${w*.69} ${edge+1}Z`,P)
+     if(a>.30){
+       const y=.76*b+2-5*smooth(.3,.81,a)
+       p.p('tongue',`M${-w*.72} ${y+4} Q-1 ${y-7} ${w*.63} ${y+3}L6 36H-13Z`,R)
+     }
+   })
+ })
+}
 function smileMouth(p,v){
+ if(v.F>=5720&&v.F<5998){sungPromise(p,v);return}
  const m=sat(v.mouth),s=v.smile;
  p.g('lips',483,515,1,rad(-21),()=>{
    p.p('corner',`M-32 2Q-4 ${2+4*s} 35 ${2-6*s}Q31 ${2+16*m} 0 ${5+3*s+13*m}Q-26 ${6+10*m} -32 2`,I);

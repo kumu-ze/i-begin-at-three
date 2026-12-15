@@ -43,7 +43,9 @@ export function paper(g,f,layout,r,rows){
  function add(draw,o={}){
   const layer=o.layer||'back'
   const fn=c=>state(c,()=>{
-   if(o.clip)c.clip(o.clip,'evenodd')
+   // An aperture may be occluded by a second physical shutter.
+   if(Array.isArray(o.clip)){for(const mask of o.clip)c.clip(mask,'evenodd')}
+   else if(o.clip)c.clip(o.clip,'evenodd')
    c.globalAlpha=o.alpha??1
    draw(c)
   })

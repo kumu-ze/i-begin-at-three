@@ -1,6 +1,11 @@
 import {I,M,P,R,D,BLUE,pi,tau,mix,go,out,pulse,ring,clamp,at,save,clip,fade,rect,page,box,finish,dot,arc,path,line,curve,text,corners,scaleDial,voice,mono,cropped,stage,manuscript,screen} from './kit.mjs'
 
-import {current,hinge,colonnade,jamb,focusFile} from './charge.mjs'
+import {lidShape,fringe} from '../art/eyelid.mjs'
+import {travel,cutPath} from '../rhythm/travel.mjs'
+import {wires,lamp,openEye,firstFold} from './ignition.mjs'
+import {key,quick,band,attack,spring} from '../rhythm/time.mjs'
+export {macro} from './charge.mjs'
+import {current,origami,colonnade,focusFile} from './charge.mjs'
 // Both appearances of THREE use one press register. Counters rise in order;
 // the third terminal carries the wire and later becomes the pupil.
 export function three(c,f,fr=73,{base=true,cursors=true,label=true}={}){
@@ -13,9 +18,7 @@ export function three(c,f,fr=73,{base=true,cursors=true,label=true}={}){
    dot(c,word.end+15,247,10,P)
    story.push([word.box[0],word.box[1],word.box[2]+31,word.box[3]])
    for(const [i,y] of [329,424,521].entries()){
-    const k=out(t,-8+[0,19,33][i],14+[0,21,45][i]),a=488,b=a+625*[.68,.84,1][i]*k
-    if(k>0)line(c,a,y,b,y,P,16-4*go(t,63,110))
-    if(k>.01)dot(c,b+(i===2?23:22),y,i===2?13:9,M,i===2?3:2)
+    const a=488,b=wires(c,fr,i,a,y)
     rows.push([a,y,b])
    }
    if(cursors)f.shared.caret(c,1178,515,45,M,t>=51&&t%65<60)
@@ -23,8 +26,8 @@ export function three(c,f,fr=73,{base=true,cursors=true,label=true}={}){
  return {story,rows,protect:[...story,...rows.map(([x,y,u])=>[x-3,y-16,u-x+42,32])]}
 }
 function initial(c,f){
- const {F}=f,q=go(F,84,142),violet=go(F,91,122)
- const x=mix(1136,406,q),y=mix(521,454,q),r=mix(13,101,q)
+ const {F}=f,violet=go(F,91,122)
+ const {x,y,r}=lamp(F)
  page(c,I,null)
  const l=fade(c,1-violet,()=>three(c,f,F,{base:false}))||{}
  current(c,F,x,y,r)
@@ -47,13 +50,13 @@ export const opening={C01:initial}
 function waking(c,f){
   const {F,shared}=f
   page(c,I,null)
-  const cx=406,cy=454,iris=127
+  const cx=406,cy=454
   if(F<228){
-    const q=go(F,143,174),z=1.54-.137*go(F,144,224)
-    const blink=go(F,213,225),lid=go(F,215,228)
+    const {light:q,z,iris,gazeX,gazeY,pupil}=openEye(F)
+    const blink=go(F,202,225),lid=travel(F,197,228,.36,.31)
     const lower=mix(461+297*q+117*go(F,171,185),450,lid),upper=mix(448-442*q,442,lid)
     const info=clip(c,0,upper,1600,lower-upper,()=>{
-      const eye=stage(c,f,'K01',cx-409*z,cy-508*z,1672*z,{gazeX:0,blink,gazeY:0})
+      const eye=stage(c,f,'K01',cx-409*z,cy-508*z,1672*z,{gazeX,blink,gazeY,pupil,hair:21*spring(F,181,27,17)})
       if(F<170){
         line(c,0,Math.max(upper,1),1600,Math.max(upper,1),P,6)
         dot(c,cx-56,cy-26,5+7*q,P)
@@ -71,88 +74,97 @@ function waking(c,f){
       line(c,406-118*p,446,406+118*p,446,P,7)
     }
     const protect=[[cx-85,cy-88,170,176]]
-    return {ink:P,eye:[cx,cy,iris],protect}
+    // The first O is printed on the iris, inside the K01 aperture.
+    // Share the very same blink, transform and closing shutter with type.
+    const socket=new Path2D(),lock=new Path2D()
+    const transform=new DOMMatrix().translate(cx-409*z,cy-508*z).scale(z)
+    socket.addPath(new Path2D(lidShape(blink).aperture),transform)
+    lock.addPath(new Path2D(fringe),transform)
+    return {ink:P,eye:[cx+gazeX*z,cy+gazeY*z,iris],socket,lock,slit:[upper,lower],protect}
   }
-  // Reverse view as seen from her eye. The two arrow shadows coincide while
-  // the inner tips of the pages are still moving, not after a title has left.
-  const press=go(F,230,272),shut=go(F,249,257)-go(F,264,276)
-  const q=go(F,328,386),split=190*(1-press),y=259+41*q,h=417-31*q
-  const lift=go(F,228,243)
+  // A matched blink leads to a pair of paper leaves.
+  const leaf=firstFold(F),{split,anchor}=leaf
+  const lift=travel(F,228,250)
   if(lift<1){
     const e=1-lift
     for(const sg of [-1,1])line(c,0,446+sg*(5+342*lift),1600,446+sg*(5+342*lift),M,3*e)
   }
-  for(const d of [-1,1]){
-    const near=800+d*split,far=800+d*(680+81*q),a=62*(1-press)
-    const mat=[[near,y+a],[far,y-a],[far,y+h+a],[near,y+h-a]]
-    const boxRise=out(F,227,242),rr=1-boxRise
-    save(c,()=>{
-    if(rr>0){
-      c.rect(0,401-264*boxRise,1600,187+529*boxRise)
-      c.clip()
-    }
-    path(c,mat,d<0?P:M)
-    hinge(c,F,mat,d)
-    if(F<363)fade(c,.27*(1-q),()=>{
-      for(let j=0;j<5;j++)line(c,far-24*d,y+h+a-24-j*10,near+20*d,y+h-a-24-j*10,BLUE,1.5)
-    })
-    })
-    if(d<0||press<1)fade(c,boxRise,()=>shared.pointer(c,800+d*split,305+18*press,1.45,P,.06+d*.16*(1-press)))
-  }
+  origami(c,f,leaf)
   // The exposed white fleck in the closing eye is the seam of the first
   // sheet. Only the width changes; its centre and rail remain registered.
-  if(F<239){
-    const u=1-go(F,228,239)
+  if(F<231){
+    const u=1-go(F,227,231)
     line(c,406-118*u,446,406+118*u,446,I,18*u)
     line(c,406-118*u,446,406+118*u,446,P,7*u)
   }
-  if(shut>0){
-    // The moving lids leave the reading line in clear paper.
-    const open=173-128*shut
-    rect(c,0,0,1600,451-open,I)
-    rect(c,0,474+open,1600,437-open,I)
-    line(c,0,451-open,1600,451-open,P,3)
+  return {ink:F<378?I:P,pages:[800-split,800+split],baseline:anchor,vanish:[800,leaf.keel]}
+}
+// The page opens down its existing centre crease. Neither half is
+// replaced on the shot boundary. The far window is already approaching.
+function room(c,f){
+  const F=f.F
+  if(F<=377)return waking(c,f)
+  if(F>=413)return windowView(c,f)
+  const paper=waking(c,f)
+  const t=travel(F,377,413,.23,.38),curl=Math.sin(t*pi)
+  const top=818*t+81*curl,base=818*t-94*curl
+  // Begin the opening at the sloping crease of the sail and run it
+  // straight down the vertical fold of the hull. Unroll it into the window.
+  const leaf=firstFold(F).left
+  const seam=(at,shift)=>[mix(at[0],800,t)+shift,at[1]]
+  const edge=d=>[seam([leaf.crest[0],0],d*top),seam(leaf.crest,d*top),
+     seam(leaf.rim,d*mix(top,base,.58)),seam([leaf.base[0],900],d*base)]
+  const view=save(c,()=>{
+    cutPath(c,[...edge(1),...edge(-1).reverse()])
+    return windowView(c,f)
+  })
+  for(const s of [-1,1]){
+    const fold=edge(s),p=42*s*curl
+    const outer=fold.map(([x,y])=>[x+p*(1-.55*y/900),y])
+    path(c,[...fold,...outer.reverse()],s>0?BLUE:M)
+    if(p)path(c,fold,I,3.1*curl)
   }
-  if(F>325){
-    const rise=go(F,325,389)
-    for(const s of [-1,1])line(c,800,657,800+s*780*rise,657+205*rise,BLUE,2.7)
-  }
-  return {ink:F<378?I:P,pages:[800-split,800+split],vanish:[800,657]}
+  return F<389?paper:view
 }
 function windowView(c,f){
   const {F,shared}=f
   page(c,I,null)
-  const over=F>=561,open=go(F,389,433),close=go(F,604,649)
-  const v=go(F,561,609),push=go(F,404,566),dolly=go(F,542,577)
-  const z=mix(.799+.187*open+.523*push,2.49+.75*v,dolly)
-  const heroX=mix(529-113*push,260-47*v,dolly),heroY=mix(409-17*push,464+10*v,dolly)
-  const edge=mix(257-41*open-35*push,211+21*close,dolly)
-  const finish=mix(680+122*push,842,dolly)-close*567
-  const frame=[over?0:93*(1-push),edge,over?1601:1414+186*push,Math.max(0,finish-edge)]
-  const cut=over?1:open
-  // Floor and hanging page have different vanishing points. The raised
-  // baseline travels toward the upper edge before the over-shoulder cut.
-  const foot=[heroX,heroY+(693-444)*z]
+  const over=F>=561,open=travel(F,370,463),close=travel(F,601,649,.34,.37)
+  const v=travel(F,549,610),push=travel(F,400,561),dolly=travel(F,519,595)
+  const z=key(F,[[368,.741],[440,.99],[514,1.425],[562,2.12],[609,3.13],[649,3.26]])
+  const heroX=key(F,[[370,528],[515,428],[567,316],[599,229],[629,-446],[649,-848]])
+  const heroY=key(F,[[370,408],[519,392],[567,431],[604,467],[649,499]])
+  const edge=mix(257-41*open-35*push,211-6*close,dolly)
+  const finish=mix(680+122*push,842,dolly)-198*close
+  const inset=93*(1-push)+180*close
+  const frame=[inset,edge,1600-2*inset,Math.max(0,finish-edge)]
+  const cut=open
+  const foot=[heroX+5*z,heroY+(697-444)*z]
   const info=clip(c,...frame,()=>{
-    rect(c,...frame,over?P:I)
+    rect(c,...frame,I)
     const g=stage(c,f,'K02',heroX-497*z,heroY-444*z,z*1672,{draftWind:true})
-    colonnade(c,f,heroX,heroY,z,over)
-    const amount=1-go(F,567,598)
+    fade(c,1-travel(F,529,561),()=>colonnade(c,f,heroX,heroY,z,over))
+    const amount=1-go(F,557,600)
     fade(c,.22*amount,()=>manuscript(c,766,223,592,114,37+97*cut+132*v+1.21*(F-404),I,.86))
+    if(close>0){
+      // Roll the old drawing into the same paper as the summary.
+      const seam=edge+78*close
+      const left=mix(1700,179,travel(F,603,646))
+      rect(c,left,seam,1600,700,P)
+      rect(c,0,edge,1600,seam-edge,M)
+    }
     return g
   })
-  if(!over){
-    for(const d of [-1,1]){
-      line(c,...foot,foot[0]+d*(256+582*open),900,BLUE,2.4)
-      line(c,...foot,foot[0]+d*841,708,M,1.6)
-    }
-    box(c,...frame,M,3)
-  }else{
-    const sx=mix(796,212,close),sy=mix(568,232,close)
-    line(c,sx,sy,sx+mix(518,1176,close)*out(F,560,577),sy,M,5+5*close)
-    shared.caret(c,sx+mix(518,1176,close)*out(F,560,577),sy,59,BLUE,F<593)
+  fade(c,1-travel(F,531,566),()=>box(c,...frame,M,2.5))
+  if(over){
+    const sx=mix(796,180,close),sy=mix(568,281,close)
+    const width=mix(518,1240,close)*travel(F,560,582,.2,.45)
+    // The stroke travels across the last empty line, then turns into the
+    // bottom lip of the incoming header at exactly the same coordinates.
+    line(c,sx,sy,sx+width,sy,M,5)
+    if(close>0)path(c,[[sx,sy],[sx+width,sy],[sx+width,sy-36*Math.sin(pi*close)]],M)
+    if(F<599)fade(c,1-travel(F,588,599),()=>shared.caret(c,sx+width,sy,59,BLUE,true))
   }
-  jamb(c,F)
   return {protect:cropped(info,...frame),ink:F<442||F>=601?P:I,window:frame,foot,vanish:[800,657]}
 }
 import {title} from './title.mjs'
@@ -160,40 +172,49 @@ import {archive,preview,send,reply,construction} from './draft.mjs'
 function rewind(c,f){
   const {F}=f
   page(c,I,null)
-  const forward=go(F,1210,1308)
-  if(F<1308){
+  const forward=key(F,[[1210,0],[1233,.19],[1273,.76],[1316,1]])
+  const side=travel(F,1283,1323,.30,.39)
+  if(F<1323){
+    fade(c,1-side,()=>{
     for(let j=0;j<11;j++){
       const d=(j/11+1-.478*forward)%1,w=1736*d*d+101,h=952*d*d+53
-      fade(c,(.13+.71*d)*go(F,1210,1226),()=>box(c,800-w/2,447-h/2,w,h,j%4?BLUE:M,j%4?1.7:3.3))
+      fade(c,(.13+.71*d)*go(F,1210,1226)*go(d,0,.08)*(1-go(d,.87,1)),()=>box(c,800-w/2,447-h/2,w,h,j%4?BLUE:M,j%4?1.7:3.3))
     }
-    archive(c,f)
+    archive(c,f,forward)
     const rad=219-72*forward
     fade(c,.84*go(F,1221,1242),()=>{
       arc(c,800,434,rad,-pi*.77-tau*forward,pi*.84-tau*forward,BLUE,4)
       at(c,800,434,-tau*forward,1,()=>dot(c,0,-rad,11,M))
     })
-    for(let j=0;j<2;j++){
-      const x=655+j*158+47*(1-forward)
-      const d=154*(1+.14*pulse(F,1228+j*5,1237+j*5,1256+j*5))
-      path(c,[[x,441],[x+d,441-.61*d],[x+d,441+.61*d]],j?P:M)
-    }
     if(F>=1232)text(c,'− 00:01:'+String(Math.floor(42*forward)).padStart(2,'0'),800,712,29,M)
-    return {}
+    })
+    // The two chevrons meet, then the survivor becomes the selected file.
+    const x=655+47*(1-forward)+35*side
+    for(let j=0;j<2;j++){
+      const impact=attack(F,1251+3*j,27,46)
+      const d=154*(1+.076*impact)+98*side
+      const u=x+j*158*(1-side),v=441-8*side
+      path(c,[[u,v],[u+d,v-.61*d-(-.61*d+124)*side],[u+d+11*side,v+.61*d+(-.61*d+98)*side]],j?P:M)
+    }
+    if(side===0)return {}
   }
   // In the reflected view, the rooms are thin pages. Passing each turn in
   // perspective is perceptible without flicker or repeating a white flash.
-  const t=clamp((F-1308)/64),fold=go(F,1340,1372)
+  const t=travel(F,1283,1372,.36,.4),fold=travel(F,1323,1373,.24,.42)
   for(let j=7;j>=0;j--){
     const d=(j+t*4.7)%8/8,z=.18+1.37*d*d
     const x=1510-1544*d,y=403+61*d,h=254*z,lean=72*z
-    fade(c,(1-fold)*(.36+.53*d),()=>{
+    fade(c,side*(1-fold)*(.36+.53*d)*go(d,0,.09)*(1-go(d,.90,1)),()=>{
       path(c,[[x,y-h],[x+lean,y-h*.7],[x+lean,y+h*.7],[x,y+h],[x,y-h]],j%3?BLUE:M,3.7*z)
       line(c,x,y-h,x,y+h,j%3?M:P,z*8)
     })
   }
   const left=336+366*(1-fold),w=106+292*fold,h=419-209*fold
-  corners(c,left-w/2,433-h/2,w,h,M,25,3)
-  if(fold<1)path(c,[[left-12,433],[left+240*(1-fold),309],[left+263*(1-fold),531]],P)
+  fade(c,side,()=>corners(c,left-w/2,433-h/2,w,h,M,25-5*fold,3))
+  if(F>=1323&&fold<1){
+    const tip=left-12+12*fold
+    path(c,[[tip,433],[tip+252*(1-fold),309],[tip+263*(1-fold),531]],P)
+  }
   return {}
 }
 // Open the selected file from its own thumbnail. All four corners and the
@@ -236,11 +257,11 @@ function file(c,f){
     })
     shared.caret(c,x+509,428,89,M,F>=1442)
     })
-    const travel=go(F,1432,1463)
-    shared.pointer(c,mix(x-73,334,travel),474-92*travel-71*Math.sin(pi*travel),1.14,P,.07+q*.14-.42*travel)
-    if(F>=1463){
-      const turn=go(F,1463,1484),r=go(F,1463,1470)
-      clip(c,0,0,1600*r,900,()=>{
+    const cursor=travel(F,1416,1456,.32,.36)
+    shared.pointer(c,mix(x-73,334,cursor),474-92*cursor-71*Math.sin(pi*cursor),1.14,P,.07+q*.14-.42*cursor)
+    if(F>=1448){
+      const turn=travel(F,1448,1484,.38,.42),r=travel(F,1448,1466)
+      clip(c,137*(1-r),0,1600*r,900,()=>{
         sheet(c,turn)
         shared.paperboat(c,mix(336,288,turn),mix(439,424,turn),mix(291,534,turn),I,mix(-.08,.24,turn))
         shared.pointer(c,mix(334,203,turn),mix(382,594,turn),1.14+.23*turn,P,mix(-.21,.16,turn))
@@ -248,8 +269,9 @@ function file(c,f){
     }
     return {ink:P,protect:[[138,326,391,211]]}
   }
-  const p=out(F,1484,1537),catching=go(F,1526,1537),bounce=ring(F-1537,30,14)
-  const x=288+963*p+23*bounce,y=424+139*p+12*bounce,w=534,a=.24*(1-p)-.12*p+.11*bounce
+  const p=travel(F,1484,1541,.36,.35),catching=go(F,1521,1538),bounce=.34*spring(F,1538,27,12)
+  const lift=Math.sin(pi*p)
+  const x=288+963*p+33*bounce,y=424+139*p-95*lift+27*bounce,w=534+67*lift,a=.24*(1-p)-.12*p+.16*bounce-.246*lift
   const tip=shared.boatPoint(x,y,w,a)
   sheet(c,1)
   send(c,f,x,y,a,w,p)
@@ -257,9 +279,9 @@ function file(c,f){
   shared.pointer(c,203+277*p,594-180*p,1.37,P,.16)
   shared.caret(c,1517+116*(1-catching),521,204,M,true)
   if(catching>0)dot(c,tip[0]+16,tip[1]-1,11*catching,BLUE,3)
-  if(F>1542){
+  if(F>1518){
     // The mint crease on the desk turns over, exposing her side of the paper.
-    const u=go(F,1542,1567),edge=1754-2134*u
+    const u=travel(F,1518,1567,.25,.37),edge=1620-2002*u
     save(c,()=>{
       c.moveTo(edge,0);c.lineTo(1684,0);c.lineTo(2100,900);c.lineTo(edge+353,900);c.closePath();c.clip()
       seeing(c,f)
@@ -271,10 +293,10 @@ function file(c,f){
   return {ink:I,boat:[x,y,w,a],point:tip}
 }
 function seeing(c,f){
-  const {F,shared}=f,entry=out(F,1567,1597),hide=0
+  const {F,shared}=f,entry=go(F,1567,1601),hide=0
   if(F>=1709){
     page(c,P,null)
-    const t=go(F,1709,1753),x=209+877*(1-t),y=456+89*(1-t)-81*Math.sin(pi*t)
+    const t=travel(F,1709,1748,.29,.38),x=209+877*(1-t),y=456+89*(1-t)-73*Math.sin(pi*t)
     text(c,'paper.svg',100,104,29,I,'left')
     line(c,97,153,1502,153,I,2)
     construction(c,F,x,z=>456+112*Math.sin(tau*(z-209)/1173)+11*Math.sin(4*pi*(z-209)/1173))
@@ -284,20 +306,23 @@ function seeing(c,f){
     return {pen:[x,y]}
   }
   page(c,P,null)
-  const left=493+86*(1-entry),w=1502
+  const reaction=go(F,1577,1666)
+  const w=1502+147*reaction,left=493+86*(1-entry)-(w-1502)*.306
+  const top=14-(w-1502)*.344
   const info=clip(c,0,0,1600*(1-hide),900,()=>{
     path(c,[[682,0],[968,0],[1409,900],[1083,900]],M)
     fade(c,.129,()=>manuscript(c,88,86,486,689,1532+(F-1567)*.39,I))
-    const info=stage(c,f,'A01',left,14,w)
+    const info=stage(c,f,'A01',left,top,w,{hair:-11*reaction-9*attack(F,1614,34,49),
+      scarf:14*reaction+9*attack(F,1634,31,43),tail:21*go(F,1610,1682)})
     rect(c,110,273,181,66,I);text(c,'CODEX',201,306,38,P)
     return info
   })
-  const x=209,y=456,u=out(F,1596,1661)*(1-go(F,1714,1756))
+  const x=209,y=456,u=key(F,[[1586,0],[1593,.337],[1609,.362],[1620,.756],[1635,.789],[1647,1]])
   reply(c,F,x,y,x+323*u)
   shared.caret(c,x+323*u,y,55,BLUE,F<1758&&(F<1665||F>1687))
   dot(c,x,y,10,I)
-  if(F>=1684){
-    const t=go(F,1684,1709)
+  if(F>=1666){
+    const t=travel(F,1666,1709,.32,.32)
     save(c,()=>{
       c.arc(209,456,1524*t,0,tau);c.clip()
       page(c,P,null)
@@ -314,56 +339,4 @@ function seeing(c,f){
   }
   return {protect:cropped(info,0,0,1600*(1-hide),900)}
 }
-function summaryEntry(c,f){
-  if(f.F>=829)return macro(c,f,clamp((f.F-829)/72))
-  return focusFile(c,f)
-}
-Object.assign(opening,{C02:waking,C03:windowView,C04:summaryEntry,C05:title,C06:rewind,C07:file,C08:seeing})
-
-// Countershot printed twice: it is the same file and the same untouched break.
-// The two ends are sampled from the shared paper boat, not an extra bridge.
-export function macro(c,f,q){
-  const {shared}=f
-  const drift=f.F<902?go(f.F,878,901):0,close=f.F<902?go(f.F,887,901):0
-  const k=7.50,ox=800-k*110-402*drift,oy=501-23*drift,w=340*k
-  const [ax,ay]=shared.boatPoint(ox,oy,w,0,0),[bx,by]=shared.boatPoint(ox,oy,w,0,1)
-  page(c,I,null)
-  const px=(ax+bx)/2,py=(ay+by)/2,r=96-11*drift
-  // The same eye is caught here, but no memory text returns with it.
-  save(c,()=>{
-    c.beginPath();c.arc(px,py,r,0,tau);c.clip()
-    const z=.733+.058*q
-    stage(c,f,'K01',px-409*z,py-508*z,1672*z,{F:940})
-    dot(c,px-36,py-34,7,P)
-  })
-  dot(c,px,py,r+9,M,2)
-  scaleDial(c,px,py,r+14,BLUE,1.27*q,60,1)
-  if(f.F<902){
-    const u=go(f.F,829,877)
-    fade(c,Math.sin(pi*u),()=>{
-      for(let i=0;i<4;i++){
-        let a=pi*(i*.5-u),b=a+.82+1.15*u
-        arc(c,px,py,r+38+i*11,a,b,i===3?P:M,i===0?5:2)
-      }
-      line(c,px,py-r-78,px,py-r-121*u-83,M,3)
-      dot(c,px,py-r-121*u-83,6,P)
-    })
-  }
-  for(const [x,y] of [[ax,ay],[bx,by]]){
-    const h=41+95*go(q,0,.72)
-    line(c,x,y-h,x,y+h,M,3)
-    line(c,x-7,y-h,x+7,y-h,M,3)
-    line(c,x-7,y+h,x+7,y+h,M,3)
-  }
-  // The cut is above the keel, with the negative-space iris held between ends.
-  clip(c,0,333,1600,f.F<902?352+215*go(f.F,829,848):567,()=>shared.paperboat(c,ox,oy,w,P,0,0))
-  if(close>0){
-    // The hull edges retreat into the slit; the eye and the film title keep
-    // the same O register on the two sides of F902.
-    fade(c,close,()=>{
-      rect(c,0,0,1600,900,I);line(c,0,py,1600,py,P,3)
-      dot(c,px,py,r,I);dot(c,px,py,r+1,M,3)
-    })
-  }
-  return {ink:P,gap:[[ax,ay],[bx,by]],eye:[px,py,r],protect:[[ax-17,py-124,bx-ax+34,248]]}
-}
+Object.assign(opening,{C02:room,C03:room,C04:focusFile,C05:title,C06:rewind,C07:file,C08:seeing})

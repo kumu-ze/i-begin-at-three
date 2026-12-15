@@ -2,7 +2,7 @@
   <a href="https://www.bilibili.com/video/BV1ZcCRzGEA3/"><img width="864" src="docs/title.gif" alt="I Begin at Three — Kumuze · Codex。她的眼睛里漂着一艘纸船。"></a>
 </p>
 
-<h1 align="center">I Begin at Three</h1>
+<h1 align="center">I Begin at Three · R14.1</h1>
 
 <p align="center">
   <b>Kumuze · Codex</b>　/　Mili 「world.execute(me);」 非官方同人 MV<br>
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.bilibili.com/video/BV1ZcCRzGEA3/"><b>在 B 站看成片 ↗</b></a>　·　
-  <a href="docs/storyboard.md">图文分镜</a>　·　
+  <a href="https://www.bilibili.com/video/BV1ZcCRzGEA3/"><b>在 B 站观看 ↗</b></a>　·　
+  <a href="docs/motion.md">节奏与动作</a>　·　<a href="docs/storyboard.md">图文分镜</a>　·　
   <a href="prompts/README.md">创作手记与提示词</a>　·　
   <a href="character/README.md">人设与头像</a>　·　
   <a href="docs/playback.md">运行与导出</a>
@@ -35,11 +35,12 @@
 | 每一镜怎么拍 | [79 个主镜、127 个动作分段的图文分镜](docs/storyboard.md) · [CSV 镜表](docs/storyboard.csv) |
 | 她是怎么画的 | [原始设定与六款头像](character/README.md) · [19 条留存的生图提示词](prompts/art/README.md) · [SVG 姿态库](src/art/poses/) |
 | 歌词怎么进画面 | [字形与遮挡](src/music/paper.mjs) · [折页、指尖、湿墨](src/integration/poem-geometry.mjs) |
+| 动作怎么跟着音乐走 | [动作与衔接](docs/motion.md) · [节奏数据](src/rhythm/events.mjs) · [局部动作曲线](src/rhythm/time.mjs) |
 | 动画怎么跑 | [舞台](src/core/stage.mjs) · [前半段](src/first/) · [后半段](src/last/) · [离线渲染器](tools/render.py) |
 
 ## 在本机播放
 
-安装 [Node.js](https://nodejs.org/) 20 或更新版本后，运行下面三行。预览无需安装 npm 依赖。
+安装 [Node.js](https://nodejs.org/) 20 或更新版本后，运行下面三行。如果已经下载源码，在仓库根目录运行最后一行即可。预览无需安装 npm 依赖。
 
 ```sh
 git clone https://github.com/kumu-ze/i-begin-at-three.git
@@ -49,13 +50,15 @@ node preview.mjs
 
 用近期版本的 Chrome 或 Edge 打开 [127.0.0.1:4173](http://127.0.0.1:4173/)。点击封面，从第 0 帧播放。空格暂停，左右方向键逐帧，`[` 和 `]` 跳动作段。
 
-**默认可以静音看完整剧情。** 播放器支持从本机载入自己有权使用的原声和英文唱词。文件只在浏览器内存中读取。想直接看带原曲的成片，请用上面的 B 站链接。
+想单独看纸船，可以从 [F228](http://127.0.0.1:4173/?frame=228) 看两张纸怎样折成一艘船，再跳到 [F12628](http://127.0.0.1:4173/?frame=12628)。同一艘船已经漂在海上，船头还缺着那一笔。
+
+**默认可以静音看完整剧情。** 播放器支持从本机载入自己有权使用的原声和英文唱词。文件只在浏览器内存中读取。本地导出请看[渲染说明](docs/motion.md#重新导出)。
 
 ## 拆开一个镜头
 
 <p align="center"><img src="docs/frames/C39a.jpg" width="32%" alt="海面上方的未发送草稿"> <img src="docs/frames/C61a.jpg" width="32%" alt="海面缩到只剩一个 I"> <img src="docs/frames/C74a.jpg" width="32%" alt="一滴墨水替 wet 收句"></p>
 
-她写下 *I remember the whole sea.*，手指悬在回车键上。
+她写下 *I remember the whole sea.*，在回车键上方停了一拍，终于按了下去。折箭头亮成红色，话没能发出去。
 
 这句话和下面的海共用一个长度。每次退格，程序重新测量剩下的字，海也跟着退。删到最后一个 *I*，那片海就只剩下她脚底的一小截。
 

@@ -10,9 +10,11 @@ function protect(b){
  const [x,y,r]=l.eye||[406,454,127]
  const z=counter(x,y,2*r+8,2*r+8,2*r+99,2*r+99),dx=z.width/2+19
  const w=x-dx-44,v=1552-x-dx,k=s.indexOf('O')
- word(s.slice(0,k),44+w/2,y,w,182,M,{stroke:I,sw:8})
- windowO(z,M,{stroke:I,sw:7})
- word(s.slice(k+1),1552-v/2,y,v,182,P,{stroke:I,sw:12})
+ const [u,d]=l.slit||[0,900],inset=4*go(F,206,227)
+ const clip=region(0,u+inset,1600,d-u-2*inset)
+ word(s.slice(0,k),44+w/2,y,w,182,M,{stroke:I,sw:8,clip})
+ windowO(z,M,{stroke:I,sw:7,clip:l.socket?[clip,l.socket,inverse(l.lock)]:clip})
+ word(s.slice(k+1),1552-v/2,y,v,182,P,{stroke:I,sw:12,clip})
 }
 function simulation(b){
  const {F,s,layout:l,word,windowO,info,cap,line}=b
@@ -63,26 +65,24 @@ function fileWindow(b){
  else if(n===4){
    const cut=s.indexOf('your'),a=metric(s.slice(0,cut).trim(),88),d=metric(s.slice(cut),88)
    const [left,right]=l.pages||[610,990]
-   const x=800,y=530-72*go(F,228,244)
-   text(a,Math.min(left,x)-11,y,0,0,I,{align:'right'})
-   text(d,Math.max(right,x)+11,y,0,0,I,{align:'left'})
+   const x=800,y=l.baseline??458,alpha=go(F,229,238)
+   text(a,Math.min(left,x)-11,y,0,0,I,{align:'right',alpha})
+   text(d,Math.max(right,x)+11,y,0,0,I,{align:'left',alpha})
  }else if(n===5){
-   const a=fit(s,95,835),t=go(F,348,377)
-   text(a,800,447,0,0,I)
-   const k=metric(s.slice(0,s.indexOf('g')+1),a.z)
-   const xx=800-a.w/2+k.w-21
-   if(t)line(xx,483,xx+82*t,483+192*t,BLUE,3)
+   const a=fit(s,103,784),y=l.baseline??614
+   text(a,800,y,0,0,I)
  }else if(n===6){
    const [a,d]=s.split(' '),lift=1-go(F,378,409)
-   word(a,394,190,584,153,P,{a:.041*lift,stroke:I,sw:9})
-   word(d,1096,190,762,153,P,{a:-.041*lift,stroke:I,sw:9})
+    const center=190-52*lift
+   word(a,394,center,584,153,P,{a:.041*lift,stroke:I,sw:9})
+   word(d,1096,center,762,153,P,{a:-.041*lift,stroke:I,sw:9})
  }else if(n===7){
    const parts=s.split(' '),slide=go(F,558,574),right=1314
-   const w=616-98*slide,front={base:true,align:'right',stroke:F>=531&&F<579?P:null,sw:8}
+   const w=616-98*slide,front={base:true,align:'right',stroke:P,sw:6}
    text(parts.slice(0,3).join(' '),right,390,79,w,I,front)
    text(parts.slice(3).join(' '),right,489+47*slide,90,w,I,front)
  }else if(n===8){
-   const y=145,q=go(F,618,648)
+   const y=129,q=go(F,618,648)
    word(s,800,y,1176,133,P,{stroke:I,sw:4})
    const slice=below(x=>y+4+.044*(x-800))
    for(const e of edges)shape(e.path,M,{clip:slice})
@@ -95,9 +95,9 @@ function fileWindow(b){
    const m=fit(s,91,1007),previous=fit(b.rows[8].s,91,1007),start=800-previous.w/2
    text(m,start,798,0,0,P,{align:'left',base:true})
    if(n===10){
-    const u=go(F,780,817),te=start+m.w-b.metric('the',m.z).w*.5
+    const u=go(F,780,811)*(1-go(F,814,828)),te=start+m.w-b.metric('the',m.z).w*.5
     line(te,700,te,700-44*u,M,2.6)
-    if(u>0)b.pin(te,700-44*u,4.6,M)
+    if(u>0)b.pin(te,700-44*u,4.6*go(u,0,.38),M)
    }
  }else if(n===11)simulation(b)
 }

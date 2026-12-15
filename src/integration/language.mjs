@@ -1,5 +1,6 @@
 // Story cards and the folding paper mesh.
 // Supply the story.json with foldBack attached. All intervals are [a,b) at native 60 fps.
+import {key,attack,spring} from '../rhythm/time.mjs'
 const assert=(ok,why)=>{if(!ok)throw new Error('Story: '+why)}
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=x=>x*x*(3-2*x)
@@ -35,13 +36,17 @@ export function createEnglish(s){
 }
 // 11 shared vertical edges, 10 panels. No front / back reset of the mesh.
 export function foldGrid(f,front,back){
-  const lifted=go(f,6293,6330),collapse=go(f,6400,6428)
-  const width=mix(mix(1600,1370,lifted),5,collapse)
-  const h=mix(290,446,lifted)
+  const lifted=go(f,6280,6330)
+  const collapse=go(f,6391,6428)
+  const squeeze=attack(f,6327,41,44,1.72)*.51
+  const width=mix(mix(1600,1370,lifted)-111*squeeze,5,collapse)
+  const h=mix(290,446,lifted)+19*squeeze
   const cy=mix(621.5,464,lifted),d=mix(15.5,7.41,lifted)+32*collapse
   const strike=Math.sin(Math.PI*clamp((f-6373)/27))
   const ribs=Array.from({length:11},(_,i)=>{
-    const top=cy-h*.5+(i%2===0?d:-d)+strike*14*Math.sin(.88*i-.395*(f-6373))
+    const local=f-1.02*Math.abs(i-4)
+    const ripple=32*spring(local,6263,80,38)*(1-go(f,6364,6373))
+    const top=cy-h*.5+(i%2===0?d:-d)*(1+.78*squeeze)+ripple+strike*12*Math.sin(.88*i-.18*(f-6373))
     return {x:800+(i-5)*(width/10),top,bottom:top+h}
   })
   const faces=Array.from({length:10},(_,i)=>({left:ribs[i],right:ribs[i+1],glyph:(f<6373?front:back)[i]}))

@@ -1,5 +1,6 @@
 // Motion along the three wires, page folds, window and first draft.
 // The initial word and count belong to the original locked 13-card score.
+import {travel} from '../rhythm/travel.mjs'
 import {I,M,P,R,D,BLUE,pi,tau,mix,go,out,pulse,ring,clamp,at,save,clip,fade,rect,page,box,finish,dot,arc,path,line,curve,text,corners,scaleDial,voice,mono,cropped,stage,manuscript,screen} from './kit.mjs'
 const {sin,cos}=Math
 export function current(c,F,x,y,r){
@@ -20,9 +21,9 @@ export function current(c,F,x,y,r){
  })
  // The terminals travel the same return path as the bookend split. Each
  // passing crest drops a short echo below the cable before Three appears.
- const b=go(F,0,32),sw=1-go(F,81,110)
+ const b=go(F,0,15),sw=1-go(F,81,110)
  for(const side of [-1,1]){
-   const a=side<0?0:1600,v=side<0?b:go(F,14,44)
+   const a=side<0?0:1600,v=side<0?b:go(F,25,42)
    const head=mix(a,side<0?x-r:x+r,v)
    const rise=Math.sin(pi*v)
    if(rise>.001)for(let j=1;j<=3;j++){
@@ -35,11 +36,11 @@ export function current(c,F,x,y,r){
  }
  for(const side of [-1,1]){
    const from=side<0?0:1600,to=side<0?x-r:x+r
-   const q=side<0?b:go(F,14,44)
+   const q=side<0?b:go(F,25,42)
    line(c,from,y,mix(from,to,q),y,side<0?M:P,2+6*(1-q))
    if(q>0&&q<1)dot(c,mix(from,to,q),y,8,P)
  }
- for(const [j,n] of [21,43,71].entries()){
+ for(const [j,n] of [15,42,70].entries()){
    const u=go(F,n-3,n+30),k=sin(pi*u)
    if(k>.001){
      const tx=488+625*[.68,.84,1][j]+(j===2?23:22),ty=[329,424,521][j]
@@ -59,29 +60,69 @@ export function current(c,F,x,y,r){
    })
  }
 }
-export function hinge(c,F,mat,d){
- const [[nx,ny],[fx,fy],[rx,ry],[mx,my]]=mat
- const u=go(F,232,294),lift=go(F,289,357),collapse=go(F,341,389)
- const y=mix(fy,ry,.5),x=nx+d*(Math.abs(fx-nx)*(.19+.63*u))
+// The upper corners become the two peaks of the familiar boat. The
+// lettering travels with the near paper, below its moving gunwale.
+export function origami(c,f,g){
+ const {F,shared}=f,{fold,edge,water,off,left:L,right:H,y,keel}=g
+ const reach=travel(F,228,253,.46,.45)
+ const waterline=keel+15
+ if(water>0)fade(c,water*(1-off),()=>{
+    for(const d of [-1,1]){
+      const x=800+d*291
+      line(c,x,waterline,x+d*384*water,waterline,d<0?M:P,3.5)
+      line(c,x+d*108,waterline+19,x+d*(108+182*water),waterline+19,d<0?M:P,2.1)
+    }
+    line(c,619,waterline+33,981,waterline+33,BLUE,2)
+ })
  save(c,()=>{
-   c.moveTo(nx,ny);for(let i=1;i<4;i++)c.lineTo(...mat[i]);c.closePath();c.clip()
-   const l=177+282*lift,corner=fx-d*l
-   path(c,[[fx,fy],[corner,fy],[fx,fy+143+84*lift]],d<0?M:P)
-   path(c,[[fx,fy+143+84*lift],[corner,fy],[fx-d*(78+92*lift),fy+128]],I)
-   const down=out(F,d<0?252:263,326),w=482*down
-   path(c,[[nx,my],[nx+d*w,my],[nx+d*w*.71,my-92*down]],d<0?M:P)
-   for(let j=0;j<5;j++)line(c,nx,my-2*j,nx+d*w,my-(22+20*j)*down,I,1.45)
-   const open=go(F,274,318)
-   for(const a of [0,1]){
-     const X=x+d*(63*a-17),y0=ny+(fy-ny)*u+13+a*12
-     line(c,nx,y0,X,y0,I,2.6)
-     dot(c,X,y0,5*open,I)
+   if(reach<1){c.rect(0,442-342*reach,1600,8+697*reach);c.clip()}
+   const u=travel(F,279,335),k=travel(F,270,339)
+   const high=[mix(H.shoulder[0],959,k),mix(H.shoulder[1],286+y,k)]
+   const dip=[mix(H.crest[0],844,k),mix(H.crest[1],358+y,k)]
+   const overlap=[mix(H.rim[0],976,k),H.rim[1]+28*k]
+   // The more distant, smaller peak is occluded by the tall one.
+   const behind=([x,y])=>[x,y+2]
+   path(c,[H.crest,dip,high,H.shoulder,behind(H.outside),behind(H.rim)],M)
+   path(c,[L.crest,L.shoulder,behind(L.outside),behind(L.rim)],P)
+   if(k>0){
+      const reveal=travel(F,299,340)
+      const vertex=high.map((v,i)=>mix(v,H.shoulder[i],.25*reveal))
+      const foldTip=high.map((v,i)=>mix(v,overlap[i]+(i?0:39),reveal))
+      path(c,[high,vertex,foldTip],P)
+      path(c,[H.crest,overlap,H.rim],M)
+      line(c,...H.crest,...overlap,I,8*k)
+      line(c,...L.crest,...L.rim,I,8*k)
+      path(c,[L.crest,[L.rim[0]-36*u,L.rim[1]],L.rim],I)
    }
-   if(collapse>0){
-     path(c,[[fx,fy],[fx,ry],[fx-d*387*collapse,ry],[fx-d*115*collapse,fy]],I)
-     line(c,fx-d*132*collapse,fy,fx-d*412*collapse,ry,BLUE,3)
+   for(const [d,h] of [[-1,L],[1,H]]){
+     const {crest,shoulder,rim,outside,toe,base}=h
+     const stock=d<0?P:M,turn=d<0?M:P
+     const tab=travel(F,242,267)*(1-travel(F,266,296))
+     if(tab>0){
+       const A=shoulder.map((p,i)=>mix(p,(d<0?crest:high)[i],.22*tab))
+       const B=shoulder.map((p,i)=>mix(p,outside[i],.55*tab))
+       path(c,[shoulder,A,B],turn);line(c,...A,...B,I,3*tab)
+     }
+     // A single V-shaped edge; a thin paper return along each side.
+     path(c,[rim,outside,toe,base],stock)
+     if(fold>0){
+       line(c,...outside,...rim,I,10*fold)
+       const Q=[toe[0]-d*58*edge,toe[1]]
+       path(c,[outside,toe,Q],turn)
+       line(c,...outside,...Q,I,4*edge)
+     }
    }
  })
+ // The two arrows hand off the crease at different times.
+ const grip=travel(F,237,270)
+ for(const [d,h] of [[-1,L],[1,H]]){
+   const t=travel(F,d<0?264:269,d<0?291:298)
+   fade(c,reach*(1-t),()=>{
+     const a=h.crest[0]+d*(36+145*t+52*(1-grip))
+     const b=h.crest[1]+28+74*t
+     shared.pointer(c,a,b,1.15,d<0?M:P,d<0?1.03-.32*t:-.19+.24*t,6)
+   })
+ }
 }
 
 // View from the room. Scale around the head, pass three receding sheets,
@@ -125,33 +166,30 @@ export function colonnade(c,f,heroX,heroY,z,over){
      }
    })
  })
- if(!over){
-   for(let i=0;i<8;i++){
-     const v=((F-388)*.0043+i*.125)%1
-     const y=bottom+(850-bottom)*v*v
-     if(y>=680+119*dist||y<bottom+6)continue
-     fade(c,(1-v)*.85,()=>line(c,left-76,y,right+60,y,BLUE,1.5))
-   }
- }
-}
-export function jamb(c,F){
- if(F<531||F>=579)return
- const p=go(F,531,579),x=1767-2306*p
- path(c,[[x+27,197],[x+252,197],[x+79,857],[x-104,857]],I)
- line(c,x+46,197,x-85,857,M,4)
- line(c,x+71,197,x-60,857,P,2)
 }
 
 // First sight of the incomplete file. The camera follows the blank section,
 // enlarging its 40-unit gap to the same 300-unit opening as the next shot.
+export function bowFrame(F){
+ const d=travel(F,756,829,.43,.47),drift=go(F,878,901)
+ const s=Math.pow(7.5/(350.2/340),d),k=s*(350.2/340)
+ const head=mix(582.3,800,d)-402*drift,cy=mix(532.06,516,d)-23*drift
+ const ox=head-110*k,oy=cy-2*k
+ // Use the paper's projected bounds until it has left the camera.
+ const left=Math.max(0,ox-289*s,ox-172*k)
+ const right=Math.min(1600,ox+951*s,ox-172*k+348*k*out(F,660,723))
+ const top=Math.max(351*go(F,807,828),oy-101*k)
+ const bottom=645+40*d+215*travel(F,829,853)
+ const marks=travel(F,812,842,.35,.43),r=96*go(F,798,829)-11*drift
+ const q=clamp((F-829)/72)
+ return {head,cy,k,ox,oy,s,top,bottom,left,right,d,r,marks,q}
+}
 export function focusFile(c,f){
  const {F,en,shared}=f,S=F-649,t=en.echoes
  const settle=go(F,649,677),join=go(F,685,748)
- const aim=go(F,744,794),sr=go(F,799,827),d=go(F,782,829),pulse=sin(pi*go(F,742,802))
- const k=(350.2/340)*Math.exp(Math.log(7.5/(350.2/340))*d)
- const head=mix(582.3,800,d),cy=mix(532.06,516,d)
- const ox=head-110*k,oy=cy-2*k,draw=out(F,660,723)
- const story=[],clipbox=[180+617*(1-settle),205,6+1234*settle,439]
+ const aim=go(F,744,794)
+ const {head,cy,k,ox,oy,s,top,bottom,left,right,d,r,marks,q}=bowFrame(F)
+ const story=[],clipbox=[180,205,1240,439]
  page(c,I,null)
  // Old pages pulled in from the edge. Only one sheet survives the fold.
  const recollect=1-go(F,690,777)
@@ -165,10 +203,11 @@ export function focusFile(c,f){
      for(let i=0;i<3;i++)line(c,l+22+i*78,top+a+13,l+69+i*78,top+a+13,M,3.8)
    }
  })
- const s=k/(350.2/340)
- const clipY=645+40*d
- clip(c,0,0,1600,clipY,()=>{
-   save(c,()=>{
+ // Specify the travelling iris in screen space to avoid two simultaneous zooms.
+ const sr=985*travel(F,768,829,.45,.31)/(189*s)
+ const [ax,ay]=shared.boatPoint(ox,oy,340*k,0,0),[bx,by]=shared.boatPoint(ox,oy,340*k,0,1)
+ clip(c,0,0,1600,Math.round(bottom*f.scale)/f.scale,()=>{
+   if(F<829)save(c,()=>{
      c.translate(ox,oy);c.scale(s,s);c.translate(-469,-530)
      clip(c,...clipbox,()=>{
        rect(c,180,205,1240,439,P)
@@ -179,7 +218,7 @@ export function focusFile(c,f){
           if(shown)story.push(l.box)
           return l
        }
-       add(t.summaryLabel,239,255,28)
+       add(t.summaryLabel,239,255,28,'mono',520,0,930,travel(F,649,670,.19,.37))
        const v=out(F,654,692)
        line(c,700,325,700,325+275*v,I,2.5)
        add(t.summaryFile,771,390,40,'mono',520,0,597,out(F,662,706))
@@ -206,7 +245,7 @@ export function focusFile(c,f){
        // File selection moves from the end of the sentence to the missing
        // line. A writing hand does not get to close the gap in this scene.
        const sweep=go(F,742,781),a=mix(1287,582.3,sweep),b=mix(545,532,sweep)+36*sin(pi*sweep)
-       if(F>=742&&F<806)fade(c,go(F,742,753)*(1-go(F,782,806)),()=>{
+       if(F>=742&&F<789)fade(c,go(F,742,753)*(1-go(F,775,789)),()=>{
          shared.pointer(c,a,b,.96,P,-.23+.31*sweep,4.6)
        })
        if(aim>0)fade(c,go(F,762,783),()=>{
@@ -220,24 +259,63 @@ export function focusFile(c,f){
        }
      })
    })
-   const left=Math.max(clipbox[0],ox-172*k),right=Math.min(clipbox[0]+clipbox[2],ox-172*k+348*k*draw)
-   const base=333*go(F,807,828)
-   clip(c,left,Math.max(base,oy-101*k),right-left,175*k,()=>{
-      shared.paperboat(c,ox,oy,340*k,I)
+   lens(c,f,{head,cy,r,q,ax,ay,bx,by,marks,height:27+109*travel(F,819,881,.35,.39)})
+   if(F>829&&F<877){
+      const u=go(F,829,877)
+      fade(c,sin(pi*u),()=>{
+        for(let i=0;i<4;i++){
+          const a=pi*(i*.5-u)
+          arc(c,head,cy,r+38+i*11,a,a+.82+1.15*u,i===3?P:M,i===0?5:2)
+        }
+        line(c,head,cy-r-78,head,cy-r-121*u-83,M,3)
+        dot(c,head,cy-r-121*u-83,6,P)
+      })
+   }
+   // One draw through the handoff, same paper stroke and same projection.
+   clip(c,left,top,right-left,bottom-top,()=>{
+      if(F<829)shared.paperboat(c,ox,oy,340*k,I)
       if(sr>0)save(c,()=>{
-        c.arc(head,cy,189*sr*s,0,tau);c.clip()
+        if(F<829){c.arc(head,cy,189*sr*s,0,tau);c.clip()}
         shared.paperboat(c,ox,oy,340*k,P)
       })
    })
-   if(F>=801){
-     const r=mix(10,96,go(F,801,829))
+ })
+ fade(c,go(F,887,901),()=>{
+   rect(c,0,0,1600,900,I);line(c,0,cy,1600,cy,P,3)
+   dot(c,head,cy,r,I);dot(c,head,cy,r+1,M,3)
+ })
+ if(F>=829)return {ink:P,gap:[[ax,ay],[bx,by]],eye:[head,cy,r],protect:[[ax-17,cy-124,bx-ax+34,248]]}
+ return {summary:clipbox,protect:[[ox-172*k,oy-95*k,344*k,165*k]],story,ink:P,focus:[head,cy,k]}
+}
+function lens(c,f,{head,cy,r,q,ax,ay,bx,by,marks,height}){
+   const {F}=f
+   if(r>0){
+     const z=.733+.058*q
      save(c,()=>{
        c.arc(head,cy,r,0,tau);c.clip()
-       const z=.733
        stage(c,f,'K01',head-409*z,cy-508*z,1672*z,{F:940})
+       dot(c,head-36,cy-34,7,P)
      })
-     dot(c,head,cy,r+9,M,2)
+     fade(c,go(F,798,807),()=>dot(c,head,cy,r+9,M,2))
    }
- })
- return {summary:clipbox,protect:[[ox-172*k,oy-95*k,344*k,165*k]],story,ink:P,focus:[head,cy,k]}
+   if(marks>0)fade(c,marks,()=>{
+     scaleDial(c,head,cy,r+14,BLUE,1.27*q,60,1)
+     for(const [x,y] of [[ax,ay],[bx,by]]){
+       const h=height
+       line(c,x,y-h,x,y+h,M,3)
+       line(c,x-7*marks,y-h,x+7*marks,y-h,M,3)
+       line(c,x-7*marks,y+h,x+7*marks,y+h,M,3)
+     }
+   })
+}
+
+// After the compression, the same aperture returns on a stationary sheet.
+export function macro(c,f,q){
+ const {shared}=f,k=7.5,ox=800-k*110,oy=501,w=340*k
+ const [ax,ay]=shared.boatPoint(ox,oy,w,0,0),[bx,by]=shared.boatPoint(ox,oy,w,0,1)
+ const head=(ax+bx)/2,cy=(ay+by)/2,r=96
+ page(c,I,null)
+ lens(c,f,{head,cy,r,q,ax,ay,bx,by,marks:1,height:41+95*go(q,0,.72)})
+ clip(c,0,333,1600,567,()=>shared.paperboat(c,ox,oy,w,P,0,0))
+ return {ink:P,gap:[[ax,ay],[bx,by]],eye:[head,cy,r],protect:[[ax-17,cy-124,bx-ax+34,248]]}
 }

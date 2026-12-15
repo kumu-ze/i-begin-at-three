@@ -1,5 +1,7 @@
 // Layout-only API, no DOM imports. Absolute file frames at 60 Hz.
 // measure(text, size, mode, weight, spacing) must report advance in 1600 x 900 units.
+import {travel} from '../rhythm/travel.mjs'
+import {key,spring} from '../rhythm/time.mjs'
 const {min,max,PI,sin,cos,atan2}=Math
 const t=(f,a,b)=>max(0,min(1,(f-a)/(b-a)))
 const go=(f,a,b)=>{const u=t(f,a,b);return u*u*(3-2*u)}
@@ -26,14 +28,16 @@ export function poseAt(f,en,measure) {
   if(f>=10847&&f<=11068){
     const all=enCard('sent').en,z=92,w=593,l=-1.7
     const tw=width(all,z,'serif',w,l),qw=width('?',z,'serif',w,l)
-    const gather=go(f,10944,10997),enter=fast(f,10847,10871),rise=go(f,10926,10962)
+    const gather=go(f,10944,10997),enter=fast(f,10847,10871)
+    const rise=go(f,10916,10957)
     const x=800-tw/2,end=x+tw
     const dist=(tw/2+23)*(1-gather)+88*(1-enter)
     const ty=407+6*(1-enter)
-    const arch=102*rise+7*sin((f-10867)*.045)*(1-rise)
+    const pluck=12*spring(f,10869,41,22)
+    const arch=102*rise+7*sin((f-10867)*.045)*(1-rise)+pluck
     const y=ty-27-123*rise-54*go(f,11012,11032)
     const profile=u=>-arch*sin(PI*u)
-    const pull=fast(f,11015,11055)*857
+    const pull=travel(f,11005,11062,.35,.46)*857
     const qx=end-qw/2,u=(qx-x)/tw,qy=y+profile(u),angle=atan2(-arch*PI*cos(PI*u),tw)
     const wt=s=>width(s,174,'user',904,-5)
     const lyric='LO-O-OVE',loveY=813-393*go(f,11023,11068)
@@ -46,8 +50,8 @@ export function poseAt(f,en,measure) {
       dot:f>=10912?[dotX,dotY]:null,dotRadius:mix(7.7,12,fly),questionAngle:angle,secondaries:fast(f,11031,11052)}
   }
   if(f>=11613&&f<11685){
-    const q=go(f,11608,11665),p=go(f,11645,11685)
-    return {kind:'retract',gap:q,edge:mix(-200,2000,go(f,11638,11685)),
+    const q=go(f,11608,11665),p=travel(f,11640,11685,.4,.32)
+    return {kind:'retract',gap:q,edge:mix(-22,2018,travel(f,11623,11685,.38,.32)),
       dot:[mix(800+2.38*(85+32*(1-q)),572,p),mix(467-2.38*(40+4*(1-q)),569,p)-158*sin(PI*p)]}
   }
   if(f>=11685&&f<12028){
@@ -55,7 +59,7 @@ export function poseAt(f,en,measure) {
     const stop=left+wt('My first line')+28,second=stop-wt('is still wet')-42
     const p=go(f,11776,11825),down=go(f,11825,11838)
     const endX=mix(572,stop,p),swell=6*sin(PI*p)
-    const eye=go(f,11988,12027),track=go(f,11988,12025)
+    const eye=travel(f,11959,12027,.42,.25),track=travel(f,11959,12026,.41,.46)
     const dot=[endX+9*sin(down*PI),569+162*down+swell*sin(PI*1.8)]
     const s=en.display(f,enCard('mercy'))
     return {kind:'wet',nib:[548,551],start:[572,569],end:[endX,569+swell*sin(PI*1.8)],dot,

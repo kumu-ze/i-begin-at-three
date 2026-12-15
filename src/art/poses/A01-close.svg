@@ -13,11 +13,19 @@
 </g>
 <path id="A01-lock-under-12" fill="#0B1B21" fill-rule="evenodd" d="M506 255Q563 363 607 390C558 363 546 311 534 277Z"/>
 <g id="A01-near-eye-13" transform="matrix(0.8159217920187729 -0.3296538022060026 0.25053688967656196 0.6201005619342674 521 373)">
-<path id="A01-sleep-14" fill="#0B1B21" fill-rule="evenodd" stroke="#0B1B21" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M-58 13C-27 27 32 24 58 11Q71 9 81 -2Q72 10 59 15L73 15Q61 20 46 21L54 28Q36 25 30 27C5 39 -39 31 -58 14Z"/>
+<path id="A01-lash-14" fill="#0B1B21" fill-rule="evenodd" d="M-58 14C-27 37 32 38 58 16L74 8 73 5 81 -2
+     Q72 8 52 12
+     L62 6Q53 8 39 18.759999999999998
+     L45 15.759999999999998 Q33 22 25 23
+     C-4 27 -38 27 -58 13Z"/>
 </g>
 <path id="A01-far-orbit-15" fill="#FFEDD4" fill-rule="evenodd" d="M358 401Q368 390 384 394L386 418Q404 407 427 429L433 448 393 475Q371 453 358 401Z"/>
 <g id="A01-far-eye-16" transform="matrix(-0.34769971942413463 0.217266898335614 0.2867923058030105 0.45896362963985776 401 441)">
-<path id="A01-sleep-17" fill="#0B1B21" fill-rule="evenodd" stroke="#0B1B21" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M-58 13C-27 27 32 24 58 11Q71 9 81 -2Q72 10 59 15L73 15Q61 20 46 21L54 28Q36 25 30 27C5 39 -39 31 -58 14Z"/>
+<path id="A01-lash-17" fill="#0B1B21" fill-rule="evenodd" d="M-58 14C-27 37 32 38 58 16L74 8 73 5 81 -2
+     Q72 8 52 12
+     L62 6Q53 8 39 18.759999999999998
+     L45 15.759999999999998 Q33 22 25 23
+     C-4 27 -38 27 -58 13Z"/>
 </g>
 <path id="A01-bang-18" fill="#0B1B21" fill-rule="evenodd" d="M382 374Q388 411 365 432L354 456Q384 440 389 401Z"/>
 <g id="A01-lips-19" transform="matrix(0.9335804264972017 -0.35836794954530027 0.35836794954530027 0.9335804264972017 483 515)">

@@ -1,6 +1,16 @@
 // Shared negative forms. All paths are in logical screen coordinates.
 // The visible letter, foreground lip and aperture use the very same curves.
-import {go,mix,clamp} from '../core/shared.mjs'
+import {go,mix} from '../core/shared.mjs'
+import {travel} from '../rhythm/travel.mjs'
+// One long lens move. Interpolate a little closer to log size early on,
+// then cap the edge travel as the aperture nears the frame.
+export function portalMove(F){
+  const move=travel(F,9280,9310,.31,.41),u=travel(F,9277,9319,.37,.34)
+  const depth=u*(.47+.53*u)
+  const w=90+950*depth,h=145+1115*depth
+  const rim=43+99*u
+  return {cx:1170-370*move,cy:264+186*move,w,h,rim,move,u,depth}
+}
 export function capsule(cx,cy,w,h){
   const p=new Path2D(),r=.499*Math.min(w,h)
   p.roundRect(cx-w/2,cy-h/2,w,h,r);return p
@@ -15,12 +25,8 @@ export function ring(n=41){
   return a?counter(1274.376,360.257,86,86,146,146):counter(1202.475,253,150,150,220,220)
 }
 export function portal(F){
-  // A 12-frame carriage move followed by the one physical push-in.
-  // F9321 deliberately keeps the exact aperture at F9320.
-  const a=go(F,9292,9304),b=clamp((F-9304)/16)**2.5,c=go(F,9321,9347)
-  const w=90+230*a+720*b+530*c,h=145+325*a+790*b+560*c
-  const rim=43+32*a+67*b+71*c
-  return counter(mix(1170,800,a),mix(264,450,a),w,h,w+2*rim,h+2*rim)
+  const {cx,cy,w,h,rim}=portalMove(F)
+  return counter(cx,cy,w,h,w+2*rim,h+2*rim)
 }
 export const readWindow=r=>{
   const spans={18:[2173,2200],19:[2220,2284],20:[2311,2381],21:[2398,2420],22:[2438,2497],

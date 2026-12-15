@@ -70,7 +70,7 @@ function deeply(b){
  const voice={mode:'italic',ls:-4.1,wt:490}
  const one=fit(first,176,611,voice),two=fit(second,159,535,{...voice,wt:530})
  info.style='silk'
- text(one,x-12*(1-firstBeat),upper+21*(1-firstBeat),0,0,I,{a:a*.55,layer:'front',stroke:F>=3537?P:null,sw:7.5})
+ text(one,x-12*(1-firstBeat),upper+21*(1-firstBeat),0,0,I,{a:a*.55,layer:'front',alpha:1-go(F,3546,3549)})
  text(two,x+46+7*(1-secondBeat),lower+9*(1-secondBeat),0,0,P,{a,layer:'front',stroke:I,sw:2.8})
 }
 function circleWord(b){
@@ -102,7 +102,14 @@ function arms(b){
  const j=s.indexOf(','),w=s.split(' '),k=Math.ceil(w.length/2)
  const a=j<0?w.slice(0,k).join(' '):s.slice(0,j+1)
  const d=j<0?w.slice(k).join(' '):s.slice(j+1).trim()
- const v=go(p,.41,.59),tilt=n===28?.18*v:0
+ if(n===26){
+   const pick=go(F,2782,2816)
+   text(a,393,139,113-25*pick,611,pick>.54?P:M,{a:-.048+.027*pick,wt:624})
+   text(d,1198,139,88+25*pick,611,pick>.54?M:P,{a:.021+.027*pick,wt:624})
+   info.style='reverse-current'
+   return
+ }
+ const v=go(p,.41,.59),tilt=n===28?.085*v:0
  const side=n===30?[[224,182],[751,182],F>=3260?78:81,I]:n===62?[[245,643],[439,752],84,M]:
   n>=58?[[424,741],[1175,741],78,I]:[[396,139],[1204,142],85,P]
  const [lft,rgt,em,col]=side
@@ -152,7 +159,11 @@ export function chorus(b){
  }else if(n===44){
   info.style='plate/frame'
   const [x,y,w,h]=plate?.type||[800,232,1198,209]
-  word(s,x,y,w,h,I)
+  if(plate?.cap>y-h){
+    word(s,x,y,w,h,P)
+    const wet=region(0,plate.cap,1600,900-plate.cap)
+    for(const e of b.edges)b.shape(e.path,I,{clip:wet})
+  }else word(s,x,y,w,h,I)
  }
 }
 export function first(b){
@@ -169,7 +180,8 @@ export function first(b){
  else if([26,28,30].includes(n))arms(b)
  else if(n===29){
   const p=go(F,3089,3150)
-  text(s,mix(829,1130,p),mix(171,270,p),83,mix(986,735,p),ink||P,{a:-.053,stroke:F>=3173?I:null,sw:8})
+  const mask=l.edge?poly([[0,0],[l.edge[0],0],[l.edge[1],900],[0,900]]):null
+  text(s,mix(829,1130,p),mix(171,270,p),83,mix(986,735,p),P,{a:-.053,invert:mask,inverted:I})
  }else if(n===31){
   const [x,y,a]=l.cloth||[1220,365,-.105],d=1-go(F,3321,3351),cut=s.indexOf('unite')
   const m=fit(s,82,563),v=metric(s.slice(0,cut),m.z),u=metric(s.slice(cut),m.z)
@@ -178,12 +190,15 @@ export function first(b){
  }else if(n===32)deeply(b)
  else if(n===33){
   const [x,y,a]=l.cloth||[1180,315,-.105]
-  text(s,x,y,102,525,I,{a,layer:'front',stroke:M,sw:5})
+   const reveal=go(F,3548,3557)
+   text(s,x+22*(1-reveal),y,119+7*reveal,558,P,
+     {a,mode:'italic',alpha:reveal,layer:'front',stroke:I,sw:6})
  }
  else if(n===34){
-  const p=l.seaPan||0,lift=go(F,3683,3712),w=s.split(' '),o={a:-.07-.046*p,layer:'front',stroke:F<3582?(ink===I?M:I):I,sw:5}
-  text(w.slice(0,4).join(' '),1158-725*p-52*lift,222-90*p-36*lift+12*Math.sin((F-3584)*.068),89-9*lift,602,ink||P,o)
-  text(w.slice(4).join(' '),1255-701*p-96*lift,332-78*p-90*lift+11*Math.sin((F-3592)*.068),92-11*lift,530,F<3580?I:(ink||P),F===3579?{...o,stroke:M}:o)
+   const p=l.seaPan||0,lift=go(F,3674,3706),w=s.split(' '),o={a:-.07-.046*p,layer:'front',stroke:I,sw:6}
+   const lean=go(F,3579,3623)
+   text(w.slice(0,4).join(' '),1204-752*p-52*lift,219-83*p-32*lift-9*lean,90-9*lift,602,P,o)
+   text(w.slice(4).join(' '),1260-693*p-96*lift,338-76*p-86*lift-10*lean,93-11*lift,530,P,o)
  }else if([35,38,41,44].includes(n))chorus(b)
  else if(n===36){
   const [u,v,k]=l.ring||[800,237,46],x=u-160,y=Math.max(76,v-k-70)

@@ -1,7 +1,9 @@
 // The wind and the passing wave share a clock with the original
 // STIMULATIONS plate. The crest hands its boat to the ring at F3713.
 import {I,M,P,D,BLUE,pi,tau,clamp,mix,go,out,pulse,at,save,clip,fade,rect,page,dot,arc,path,line,curve,cropped,stage,below,rand} from './kit.mjs'
-import {cloth,hem} from './cloth.mjs'
+import {travel} from '../rhythm/travel.mjs'
+import {hem} from './cloth.mjs'
+import {key,quick} from '../rhythm/time.mjs'
 import {seaLevel,plates} from './plates.mjs'
 const {sin,cos,exp,atan}=Math
 const bump=(x,w)=>exp(-(x*x)/(w*w))
@@ -17,10 +19,11 @@ function plume(c,x,y,dx,dy,h,col){
 // A breaking wave drawn as nested swept arcs. The foam points at the
 // tangent, while the trailing seams stand up and become the wind in her hair.
 function barrel(c,F){
- const t=F-3561,v=go(F,3565,3624),fall=go(F,3624,3674),turn=go(F,3634,3687)
- const cx=374+99*v-1235*turn,cy=427+86*(1-v)-44*fall
- const base=279+88*v-23*fall,top=4.67+1.33*v+.62*fall
- const phase=t*.067
+ const t=Math.max(0,F-3523),v=go(F,3550,3626),fall=go(F,3605,3673),turn=travel(F,3607,3674,.24,.29)
+ const bloom=go(F,3536,3582)
+ const cx=442+40*v-1515*turn,cy=452+78*(1-bloom)-38*fall
+ const base=210+103*bloom+39*v-23*fall,top=4.02+1.13*bloom+1.11*v+.50*fall
+ const phase=t*.041+1.08*bloom
  const pos=(u,o=0)=>{
    const a=1.9+(top-1.9)*u,r=base+o+7*sin(phase-u*11)+4*sin(phase*1.3-u*18)-184*u**6
    return [cx+1.16*r*cos(a)+143*u**3,cy+r*sin(a)+50*u**5]
@@ -52,7 +55,7 @@ function barrel(c,F){
    c.fillStyle=color;c.fill()
  }
  for(let j=0;j<12;j++){
-    const f=(j/12+t*.0041)%1,u=.09+f*.88,g=sin(pi*f)**.7
+    const f=(j/12+t*.0027)%1,u=.09+f*.88,g=sin(pi*f)**.7
     const l=(.08+.08*rand('rF',j))*g
     blade(u,l,58*g,26*g+22*rand('rG',j)*g,P)
     blade(u+.02,l*1.04,48*g,-(71+44*rand('rH',j))*g,P)
@@ -62,8 +65,8 @@ function barrel(c,F){
  strip(.26,.90,41,4,I)
  strip(.07,.79,-39,17,M)
  strip(.76,1.006,-14,28,P)
- for(let j=0;j<19;j++){
-   const n=(j*.61803399+t*.015)%1,life=sin(pi*n)
+ for(let j=0;j<11;j++){
+   const n=(j*.61803399+t*.009)%1,life=sin(pi*n)
    const u=.43+.39*(j%7)/7
    const [a,b]=pos(u,22+120*n)
    const x=a+159*n,y=b-100*n+142*n*n
@@ -80,25 +83,31 @@ function barrel(c,F){
 // Used by C18a and the letterpress view of C18b. Keep the water tangent
 // under the short hull until the rising lip throws the boat clear of it.
 export function rising(F){
- const t=F-3561,run=go(F,3567,3651),pan=go(F,3638,3687)
- const drive=go(F,3652,3696),flat=go(F,3687,3713),spring=go(F,3681,3713)
- const cx=1020+400*run-191*pan,cy=651-63*run
- const x=mix(cx,1246,spring),w=118+42*run+44*drive
- const h=z=>mix(cy+20*sin(z*.012-t*.085)+31*sin(z*.0067-t*.063)-146*drive*bump(z-(1487-232*drive),249),seaLevel(z),flat)
- const a0=atan((h(x+4)-h(x-4))/8)
- const a=a0*(1-spring)-.40*pulse(F,3672,3688,3713)
- const y=mix(h(x)-.195*w,229,spring)-76*sin(spring*pi)
- return {x,y,w,h,a,flat,pan,run,drive,spring}
+ // The gaze, shoreline and hull lead the same way. The camera overtakes
+ // the boat once. Let it glide before a single lift into the circular seal.
+ const t=F-3559,run=go(F,3558,3647)
+ const pan=travel(F,3604,3675,.21,.31)
+ const drive=go(F,3630,3687),flat=go(F,3672,3713)
+ const launch=travel(F,3650,3703,.385,.49)
+ const x=key(F,[[3523,1025],[3566,1089],[3613,1279],[3653,1098],[3680,1207],[3707,1246]])
+ const cy=628-37*run,w=118+77*run+101*pan-92*launch
+ const h=z=>mix(cy+17*sin(z*.012-t*.052)+29*sin(z*.0067-t*.043)
+   -148*drive*bump(z-(1360-233*drive),292),seaLevel(z),flat)
+ const waterAngle=atan((h(x+4)-h(x-4))/8)
+ const a=.76*waterAngle*(1-launch)-.27*pulse(F,3647,3675,3704)
+ const heave=h(x)-.195*w
+ const y=mix(heave,229,launch)-23*sin(launch*pi)
+ return {x,y,w,h,a,flat,pan,run,drive,spring:launch}
 }
 function offshore(c,F,g){
- const t=F-3561,{h,flat,pan}=g
+ const t=Math.max(0,F-3523),{h,flat,pan}=g
  const sky=1-flat
- for(let j=0;j<18;j++){
-   const n=(j*.391+.006*t*(.38+.093*(j%7))+2*pan)%1
+ for(let j=0;j<9;j++){
+   const n=(j*.391+.006*t*(.38+.093*(j%7))+.32*pan)%1
    const x=266+1390*n,y=42+448*rand('gust',j)-58*n
-   if(y<421&&x>851-760*pan)continue
+   const space=go(y,350,455)+(1-go(y,350,455))*(1-go(x,716-724*pan,864-724*pan))
    const len=48+170*rand('gust-x',j)
-   fade(c,sky*.93*sin(pi*n),()=>plume(c,x,y,len,-.09*len,1.3+j%4,j%3?P:M))
+   fade(c,sky*.65*space*sin(pi*n),()=>plume(c,x,y,len,-.09*len,1.3+j%4,j%3?P:M))
  }
  // Set the near lines at a different phase and speed from the horizon.
  below(c,h,M)
@@ -109,9 +118,9 @@ function offshore(c,F,g){
    fade(c,(1-flat)*.48,()=>curve(c,-8,1608,y,j===15?P:BLUE,sw,8))
    fade(c,flat,()=>curve(c,-8,1608,y,j===15?P:I,sw,10))
  }
- for(let j=0;j<30;j++){
+ for(let j=0;j<20;j++){
    const speed=1.7+.85*(j%7)+j*.078
-   const x=-400+((j*349+speed*t+1950*(1-pan))%2272),l=(j*73)%303+91
+   const x=-400+((j*349+speed*t+1040*(1-pan))%2272),l=(j*73)%303+91
    const row=15+((j*37)%366)
    const y=z=>h(z-55)+row+10*sin(.009*z-t*.094+j)
    const p=[],q=[]
@@ -124,16 +133,16 @@ function offshore(c,F,g){
 }
 function crest(c,F,g){
  const {x,y,w,h,a,run,pan,flat,spring}=g
- const t=F-3561,bring=go(F,3561,3583)*(1-spring)
+ const t=Math.max(0,F-3559),bring=go(F,3559,3583)*(1-spring)
  const bow=x+.324*w,stern=x-.25*w
- const offset=21+23*sin(t*.125)
+ const offset=21+23*sin(t*.073)
  fade(c,bring,()=>{
    for(let j=0;j<8;j++){
      const tail=stern-105-44*j,level=z=>h(z)+5+j*9+6*sin(z*.044-t*.19+j)
      curve(c,tail,stern+(5*j),level,j%2?M:P,j%3?2:5,3)
    }
-   for(let j=0;j<25;j++){
-      const p=(rand("splash",j)+t*(.022+j%3*.006))%1
+   for(let j=0;j<13;j++){
+      const p=(rand("splash",j)+t*(.014+j%3*.003))%1
       const wave=sin(pi*p),side=j%4?-1:1
       const z=(side<0?stern:bow)+side*(124+22*(j%6))*p
       const r=1.8+3*(j%3)
@@ -143,7 +152,7 @@ function crest(c,F,g){
  })
  if(spring>0){
    for(let j=0;j<4;j++){
-     const p=go(F,3680+3*j,3713)
+     const p=quick(F,3677+4*j,3706+2*j)
      if(p<=0)continue
      const r=107+22*j,from=pi*(1.43-j*.32)-spring*2
      arc(c,1246,240,r,from,from+tau*p,j?P:M,j?1.6:7.5)
@@ -161,20 +170,21 @@ function crest(c,F,g){
  }
 }
 export function windSea(c,f){
- const {F,shared}=f,g=rising(F),{x,y,w,h,a,run,pan,spring}=g
+ const {F,shared}=f,g=rising(F),{x,y,w,h,a,run,pan}=g
  page(c,I,null)
- if(F<3689)barrel(c,F)
+ if(F<3677)barrel(c,F)
  offshore(c,F,g)
  crest(c,F,g)
- const size=1610+172*run+259*pan
- const move=go(F,3629,3677),ax=-8-119*run-985*move-530*go(F,3653,3692),ay=-.453*(size-1600)-4+72*move
+ const move=pan
+ const size=1860+162*go(F,3536,3612)+151*pan
+ const ax=500-size*.272-42*run-1619*move
+ const ay=412-size*.269+12*(1-go(F,3536,3586))+90*move
  // Pan past the actor to the paper boat, revealing the water behind her.
  let info
- if(F<3696)info=stage(c,f,'K07',ax,ay,size,{wind:true})
- if(F>=3567)fade(c,out(F,3566,3580),()=>{
+ if(F<3670)info=stage(c,f,'K07',ax,ay,size,{wind:true})
+ if(F>=3558)fade(c,go(F,3558,3576),()=>{
    at(c,x,y,a,w/340,()=>path(c,[[-165,-5],[-115,1],[-25,-91],[18,-27],[43,-47],[77,5],[130,0],[165,-5],[92,62],[-94,62]],I))
    shared.paperboat(c,x,y,w,P,a)
  })
- cloth(c,F)
- return {ink:F<3579?I:P,cloth:hem(F),protect:[...cropped(info),[x-w*.52,y-w*.32,w*1.04,w*.6]],boat:[x,y,w,a],seaPan:go(F,3635,3687),wave:h}
+ return {ink:P,cloth:hem(F),protect:[...cropped(info),[x-w*.52,y-w*.32,w*1.04,w*.6]],boat:[x,y,w,a],seaPan:move,wave:h}
 }

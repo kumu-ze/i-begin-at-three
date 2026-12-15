@@ -1,3 +1,4 @@
+import {travel} from '../rhythm/travel.mjs'
 import {place} from './fonts.mjs'
 // One print bed for all 79 actions. Logical units are always 1600 × 900,
 // including recordings rendered at a different pixel density. All times below
@@ -50,7 +51,9 @@ export function boatPoint(x,y,w,turn=0,joint=0){
   const u=clamp(joint),dx=(90+40*u)*w/340,dy=(4-4*u)*w/340
   return [x+dx*Math.cos(turn)-dy*Math.sin(turn),y+dx*Math.sin(turn)+dy*Math.cos(turn)]
 }
-export const fillAt=F=>go(F,6912,6971)*(1-go(F,11608,11665))
+// The nib and its later undo both cross one real section of line.
+export const fillAt=F=>(.28*go(F,6907,6920)+.45*go(F,6931,6941)+.27*go(F,6959,6971))*
+  (1-.53*go(F,11608,11623)-.47*go(F,11635,11665))
 export function paperboat(c,x,y,w,col=P,turn=0,joint=0){
   state(c,()=>{
     c.translate(x,y);c.rotate(turn);c.scale(w/340,w/340)
@@ -95,7 +98,7 @@ export function numeral(c,num,x,y,w,col=P,sw=27,progress=1,gap=133){
 // At the second opening the lyric owns the empty right column until F6470.
 export function summary(c,f,start=f.shot.a){
   const F=f.F,opening=start<6219,story=[]
-  const w=mix(6,1240,fast(F,start,start+21)),x=800-w/2
+  const w=mix(6,1240,opening?fast(F,start,start+21):travel(F,start,start+30,.18,.32)),x=800-w/2
   const summary=[x,205,w,439],t=f.en.echoes
   state(c,()=>{
     rect(c,0,0,W,H,I)
@@ -105,29 +108,39 @@ export function summary(c,f,start=f.shot.a){
     if(!opening){
       // Three sounds before the cut. Silence consumes them from the left,
       // one by one, while the old task remains perfectly legible.
-      const rise=go(F,6432,6467),t=(F-6453)*.083
+      const t=(F-6453)*.098
       for(let j=0;j<3;j++){
-        const tail=go(F,6478+19*j,6516+21*j)
+        const onset=[6439,6467,6495][j],cut=[6495,6522,6550][j]
+        const rise=go(F,onset-7,onset+2),tail=go(F,cut-6,cut+9)
         const left=mix(243,645,tail),right=mix(244,645,rise)
         if(right-left<2)continue
-        const Y=X=>344+18*j+(7+5*j)*(1-tail)*Math.sin(X*.021-t-j*.5)
-        const pts=[]
-        for(let X=left;X<right;X+=4)pts.push([X,Y(X)])
-        pts.push([right,Y(right)])
-        stroke(c,pts,j?BLUE:I,j?1.85:2.7)
-        circle(c,left,Y(left),4.5,BLUE)
+        const press=(1-go(F,onset,onset+20))+go(F,cut-14,cut)*(1-tail)
+        const Y=X=>336+25*j+(6+4*j+10*press)*(1-tail)*Math.sin(X*.021-t-j*.6)
+        const pts=[],back=[]
+        for(let X=left;X<right;X+=4){
+          const u=(X-left)/(right-left)
+          pts.push([X,Y(X)])
+          back.push([X,Y(X)+(4+6*press)*Math.sin(Math.PI*u)])
+        }
+        stroke(c,[...pts,[right,Y(right)],...back.reverse()],j===1?BLUE:I)
+        c.fillStyle=j===1?BLUE:I;c.fill()
+        circle(c,left,Y(left),5.3,BLUE)
       }
-      const focus=go(F,6519,6587)
+      const focus=go(F,6495,6587)
       if(focus>0)state(c,()=>{
         for(let j=0;j<3;j++){
-          const p=go(F,6519+11*j,6581+j*12)
+          const p=fast(F,[6495,6522,6550][j],[6540,6570,6597][j])
           if(!p||p===1)continue
           c.globalAlpha=Math.sin(Math.PI*p)*.81
-          circle(c,582.3,532.06,16+63*(1-p),BLUE,j===2?3.4:1.7)
+          circle(c,582.3,532.06,16+123*(1-p),BLUE,j===2?5.4:2.8)
         }
       })
     }
-    paperboat(c,469,530,350.2,I)
+    const recoil=opening?0:[6495,6522,6550].reduce((u,a,j)=>{
+      const t=Math.max(0,F-a)
+      return u+(j===1?-.8:1)*Math.sin(t*.21)*Math.exp(-t/11)
+    },0)
+    paperboat(c,469-3*recoil,530-12*recoil,350.2,I,.052*recoil)
     rect(c,698.75,325,2.5,275,I)
     if(opening||F>=6470){
       story.push(letter(c,t.summaryFile,771,390,40,'mono',520,0))
@@ -183,17 +196,50 @@ export function promise(c,f){
     return points
   })
 }
+// Paper under pressure: the first count loads the line, the second one
+// breaks the reflection. No complete third line is exposed here.
+function chargeBar(c,F,i,y,opacity){
+  const start=i?6108:5998
+  if(F<start||F>=6246)return
+  const land=i?[6132]:[6020]
+  const dir=i?-1:1
+  const feed=go(F,start,land[0]),end=(1-go(F,6200,6238))*opacity
+  if(end<=0||feed<=0)return
+  state(c,()=>{
+    c.globalAlpha*=end
+    for(let j=0;j<land.length;j++){
+      const age=F-land[j]
+      if(age<-5||age>=65)continue
+      const t=fast(age,-5,65),r=go(age,-5,2)*(1-go(age,6,65)),q=fast(age,-5,29)
+      const dx=266+189*j,xx=468+dx,dy=dir*r
+      // Each packet is a piece of the next sheet, still tied to one wire.
+      for(const side of [-1,1]){
+        const m=xx+side*(147+197*q),a=i?1.1:1
+        const h=dy*57*a
+        const l=[[xx,y],[m,y+h],[m-side*(59+39*j),y+h*.38]]
+        state(c,()=>{
+          c.globalAlpha*=r
+          c.beginPath();c.moveTo(...l[0]);c.lineTo(...l[1]);c.lineTo(...l[2]);c.closePath()
+          c.fillStyle=i?M:BLUE;c.fill()
+          stroke(c,[[xx,y+dir*13],[m,y+h+dir*21]],i?P:M,2.25)
+
+        })
+      }
+    }
+  })
+}
 // A spoken count excites the line that holds it. The two packets travel
 // towards their open ends and break into reflections. During the fold both
 // packets drain into the centre, leaving no completed third stroke.
 function countWave(c,F,i,y,fadeOut){
-  const age=F-(i?6108:5998),run=go(age,i?15:3,74)
+  const age=F-(i?6108:5998)
+  const run=go(age,2,79)
   if(age<0||fadeOut>=1)return
   const take=go(F,6196,6244),pull=go(F,6217,6246)
   const x0=mix(477,1148,run),x=mix(x0,800,take)
   const scale=go(age,2,22)*(1-fadeOut)
   const Y=mix(y+40,502+42*i,pull)
-  const a=mix(.73,.21,go(age,50,82))+.68*pull
+  const a=mix(1.04,.21,go(age,50,82))+.68*pull
   state(c,()=>{
     c.globalAlpha*=scale
     for(let j=0;j<3;j++){
@@ -201,7 +247,7 @@ function countWave(c,F,i,y,fadeOut){
       for(let p=0;p<=128;p++){
         const X=467+5.375*p
         const z=(X-x)/(134+j*23)
-        const d=36*Math.sin((X-x)*.033-i*.69-j*.45-(F-5998)*.034)*Math.exp(-z*z)
+        const d=27*Math.sin((X-x)*.027-i*.69-j*.45-(F-5998)*.034)*Math.exp(-z*z)
         pts.push([X,Y+(1-pull)*j*9+(1-j*.24)*a*d*Math.sin(p/128*Math.PI)**.36])
       }
       stroke(c,pts,j?BLUE:M,j?1.6:3.8)
@@ -224,7 +270,8 @@ export function seam(c,f){
   // A two-frame exposure over the D/E handover. No restart of camera, text or ink.
   const breath=go(F,6196,6218),slide=go(F,6226,6247)
   const y1=mix(526,431,b)-13*breath,y2=573-12*breath,slot=go(F,6220,6229)*(1-go(F,6241,6247))
-  const capacity=.18+.26*a+.34*b+.22*breath
+  const capacity=.18+.15*go(F,5998,6020)+.11*go(F,6038,6049)+
+    .14*go(F,6108,6132)+.2*go(F,6149,6158)+.1*go(F,6180,6189)+.12*breath
   state(c,()=>{
     rect(c,0,0,W,H,I);c.lineCap='butt'
     if(slide>0)state(c,()=>{
@@ -233,12 +280,14 @@ export function seam(c,f){
     })
     state(c,()=>{
       c.globalAlpha*=(1-slide)*(1-go(F,6224,6235))
+      chargeBar(c,F,0,y1,1-slide)
+      chargeBar(c,F,1,y2,1-slide)
       const sw=mix(14,19,a)
       rect(c,468,y1-sw/2,332-slot*223,sw,P)
       rect(c,800+slot*223,y1-sw/2,332-slot*223,sw,P)
       circle(c,1151,y1,14,M,3)
       if(F>=6108){
-        const d=664*(.11+.89*fast(F,6108,6130))
+        const d=664*(.11+.29*go(F,6108,6116)+.60*go(F,6120,6132))
         rect(c,468,y2-9.5,d,19,P);circle(c,487+d,y2,14,M,3)
       }
       countWave(c,F,0,y1,slide)

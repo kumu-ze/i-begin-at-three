@@ -12,11 +12,22 @@ const quote=s=>'"'+String(s).replaceAll('"','""')+'"'
 const row=fields=>fields.map(quote).join(',')
 const source=F=>F<1761?'first/opening':F<3561?'first/water':F<5333?'first/cargo':F<6219?'first/pledge':
   F<7715?'last/fold':F<8878?'last/doubt':F<9764?'last/peak':F<10857?'last/break':F<SONG?'last/end':'core/credits'
+const movement=[
+  [0,389,'first/ignition'],[228,902,'first/charge'],[143,228,'art/eyelid'],[143,902,'music/moves'],[902,1210,'first/title'],[1210,1761,'first/draft'],
+  [1761,2500,'first/resonance'],[2500,3079,'first/polarity'],[3079,3339,'first/tide'],
+  [3339,3561,'art/laugh'],[3514,3561,'first/cloth'],[3514,3713,'first/surf'],
+  [3556,3670,'art/headwind'],[3782,4386,'first/impact'],[3992,4447,'art/stride'],[3992,5100,'art/cat'],[4438,5344,'first/window'],
+  [4447,5333,'first/dispatch'],[5311,5344,'first/pledge'],[5311,5998,'first/vow'],[5998,6247,'core/shared'],
+  [6247,6429,'integration/language'],[6429,6609,'core/shared'],[6884,7105,'last/press'],
+  [6971,7715,'last/absence'],[9265,9376,'music/counters'],[9265,9376,'music/peak'],[9764,10428,'last/rift'],[10512,10795,'last/tidepool'],
+  [10794,10871,'last/shore'],[10847,11068,'integration/poem-geometry'],
+  [11536,11685,'last/press'],[11613,12028,'integration/poem-geometry']
+]
 const link=s=>'['+s.split('/').at(-1)+'](../src/'+s+'.mjs)'
 const csv=[row(['chapter','shot','panel','in_frame','out_exclusive','duration_frames','tc_in','tc_out_exclusive',
   'still','name','action','asset','details','story_cards','source'])]
 const book=[
-  '# I Begin at Three · 定稿分镜', '',
+  '# I Begin at Three · R14.1 分镜', '',
   '[返回首页](../README.md) · [下载镜表 CSV](storyboard.csv) · [英文叙事诗](poem.md) · [镜内动作](#details)', '',
   '79 个主镜分为 127 个动作段，另有片尾。图取自运行中的剧情层，保留画内叙事诗。时码按 60 fps 写作 §分:秒:帧§，出点属于下一段。点击图可查看剧照，点击代码名可读对应的绘制函数。', '',
   '本地启动后，用 §?cut=C17c§ 跳到动作起点，用 §?frame=3504§ 看同一张剧照。', '',
@@ -36,7 +47,8 @@ for(const ch of groups){
   for(const panel of ch.items){
     const {n,C,name,action,asset,a,b,still}=panel
     const frames='frames/'+n+'.jpg'
-    const paths=[...new Set([source(a),source(b-1)])]
+    const paths=[...new Set([source(a),source(b-1),
+      ...movement.filter(([start,stop])=>start<b&&stop>a).map(([, ,module])=>module)])]
     const ids=details.filter(t=>overlap(t,panel)).map(t=>t.id)
     const lines=story.cards.filter(t=>overlap(t,panel)).map(t=>t.key)
     const markers=ids.map(id=>'['+id+'](#'+id.toLowerCase()+')').join(' ')

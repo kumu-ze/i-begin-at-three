@@ -1,6 +1,9 @@
 import {I,P,M,R,D,BLUE,pi,save,clip,fade,at,go,out,mix,rand,rect,dot,path,line,box,text,page,corners,manuscript,edge,jointFrame} from './press.mjs'
 
 import * as opening from '../first/opening.mjs'
+import {away,missedReply,untype,duet} from './absence.mjs'
+import {travel} from '../rhythm/travel.mjs'
+import {key,attack,spring,quick} from '../rhythm/time.mjs'
 
 import {curve,detail,lettering,word} from './press.mjs'
 function waveStatus(s){
@@ -65,24 +68,35 @@ function concertina(s){
 const leftStarts=[6650,6729,6782,6846,6891,6942,7032]
 function pullSheet(s) {
   const {F,c,layout}=s
-  if(F<6650||F>=7032)return
-  const i=leftStarts.findIndex(a=>a>F)-1
-  const A=leftStarts[i],B=leftStarts[i+1],u=go(F,A+6,Math.min(B-8,A+42))
+  if(F<6625||F>=7032)return
+  const i=Math.max(0,leftStarts.findIndex(a=>a>F)-1)
+  const A=leftStarts[i],land=[6688,6744,6799,6853,6910,6966][i]
+  const u=go(F,A,land+11)
   layout.pageLeft={i,u,x:370,y:153}
-  const y=233
+  const y=233+143*(1-travel(F,6648,6669,.34,.43))
   if(i<2){
     // The first paper leaf, then its still legible hard edge.
-    const x=62-621*u
+    const x=62-621*u-611*(1-travel(F,6625,6652,.29,.48))
+    if(i===0){
+      // The summary is pulled away in strips. Its blue registration rule
+      // survives for one line longer than the type.
+      for(let j=0;j<3;j++){
+        const h=quick(F,6650+j*4,6688+j*4)
+        const v=y+64+14*j
+        const w=489*(1-h)*travel(F,6634+3*j,6656+3*j)
+        if(w>1)path(c,[[62,v],[62+w,v+1],[62+w*.92,v+10],[62,v+7]],j===0?M:BLUE)
+      }
+    }
     if(i===0){
       path(c,[[x,y],[x+543,y],[x+497,y+66],[x,y+66]],P)
       path(c,[[x+497,y],[x+543,y],[x+497,y+66]],M)
       for(let j=0;j<3;j++)rect(c,x+21,y+15+10*j,230+42*j,4,I)
     }
-    line(c,i===0?62:x,y-13,i===0?574-138*go(F,6659,6673):x+391,y-13,M,4)
+    line(c,i===0?62:x,y-13,i===0?62+(512-138*go(F,6659,6673))*travel(F,6625,6651):x+391,y-13,M,4)
   }
   if(i===3&&F<6871){
     // A window empties. No repeated boat is drawn.
-    const w=463*(1-go(F,6850,6871))
+    const w=463*(1-quick(F,6851,6871))
     clip(c,115,276,463,201,()=>{
       rect(c,115,276,w,201,D)
       fade(c,.74,()=>manuscript(c,115,276,w,201,9,M,.79))
@@ -106,13 +120,13 @@ function pullSheet(s) {
 function tri(s) {
   const {c,F,f,q}=s
   if(F<6782){
-    const pull=go(F,6753,6782),frac=1-.51*pull
+    const pull=go(F,6749,6781),frac=1-.51*pull
     page(c,I,null)
     const k=at(c,mix(800,399,pull),mix(438,433,pull),0,frac,()=>{
       c.translate(-800,-438)
-      const v=opening.three(c,f,Math.min(F-6662,121),{base:false,label:false})
+      const v=opening.three(c,f,Math.min(F-6673,121),{base:false,label:false})
       for(const [j,y] of [329,424,521].entries()){
-        const u=go(F,6686+15*j,6743+17*j),x=488+625*[.68,.84,1][j]+(j===2?23:22)
+        const u=quick(F,6688+28*j,6729+28*j),x=488+625*[.68,.84,1][j]+(j===2?23:22)
         if(u===0||u===1)continue
         const rad=11+86*u
         fade(c,.87*Math.sin(pi*u),()=>{
@@ -126,13 +140,14 @@ function tri(s) {
     s.keep(k);s.story.push(...k.story)
     fade(c,1-pull,()=>text(c,'INBOX',1474,142,23,M,'right'))
   }else{
-    const push=go(F,6782,6846),open=go(F,6782,6800)
-    const pageX=1600-819*go(F,6782,6801)-117*push,w=1043+664*push,window=[pageX,0,1600-pageX,900]
+    const push=go(F,6782,6853)
+    const pageX=1600-819*go(F,6782,6814)-117*push,w=1043+664*push,window=[pageX,0,1600-pageX,900]
     const x=1197-.51*w,y=443-.482*w
     page(c,I)
     clip(c,...window,()=>{
       rect(c,...window,P)
-      const inf=s.art('A02',x,y,w,{},window)
+      const inf=s.art('A02',x,y,w,{hair:-9*attack(F,6826,30,40),
+        nod:-4*attack(F,6853,18,27)},window)
       const [ex,ey]=inf.points.eye
       const blink=go(F,6807,6816)*(1-go(F,6820,6839))
       dot(c,ex-17,ey-11,12*blink,P)
@@ -146,10 +161,10 @@ function tri(s) {
       // Only the empty point where an arrow waited before the fold.
       fade(c,1-t,()=>dot(c,213,410,11,P,2))
     }
-    if(F>=6861){
-      const e=go(F,6861,6883)
+    if(F>=6838){
+      const e=travel(F,6838,6884,.28,.20)
       save(c,()=>{
-        const lead=-619+2778*e
+        const lead=-256+2085*e
         path(c,[[-666,0],[lead+253,0],[lead-225,900],[-666,900]],I);c.clip()
         rect(c,0,0,1600,900,I)
         q.paperboat(c,752,441,818,P)
@@ -165,9 +180,9 @@ function afterthought(s) {
   if(F<6609){
     const k=s.keep(f.shared.summary(c,f,6428));s.layout.summary=k.summary;s.story.push(...(k.story||[]))
     // The earlier view of the eye resurfaces inside the unfinished bow.
-    const focus=go(F,6575,6609)
+    const focus=go(F,6561,6609)
     if(focus>0){
-      const x=mix(582.3,800,focus),y=mix(532.06,516,focus),radius=27*focus+1024*focus**3
+      const x=mix(582.3,800,focus),y=mix(532.06,516,focus),radius=27*focus+1024*travel(F,6570,6609,.46,.27)
       save(c,()=>{
         c.rect(0,0,1600,673);c.clip();c.beginPath()
         c.arc(x,y,radius,0,2*pi);c.clip()
@@ -178,12 +193,13 @@ function afterthought(s) {
   }
   else if(F<6650&&opening.macro){
     rect(c,0,0,1600,900,I)
-    s.keep(clip(c,0,0,1600,673+227*go(F,6609,6626),()=>opening.macro(c,f,edge(6609,6649,F))))
+    const x=1630*go(F,6627,6657)
+    s.keep(clip(c,x,0,1600,673+227*go(F,6609,6626),()=>opening.macro(c,f,edge(6609,6649,F))))
   }
   else if(F<6662){
     // Page lifts toward the viewer just before the very first numeral again.
     rect(c,0,0,1600,900,I)
-    if(opening.macro)clip(c,675+962*go(F,6650,6662),0,1600,900,()=>opening.macro(c,f,1))
+    if(opening.macro)clip(c,1630*go(F,6627,6657),0,1600,900,()=>opening.macro(c,f,1))
   }else if(F<6884)tri(s)
   else jointFrame(s)
   pullSheet(s)
@@ -192,44 +208,42 @@ function dots(s){
   const {c,F,q,art,label}=s
   rect(c,0,0,1600,900,I)
   const near=F>=7208
-  const x=1600-779*go(F,7105,7127),follow=go(F,7216,7230),rush=go(F,7188,7223)
+  const scale=s.f.scale
+  const x=Math.round((1600-779*go(F,7105,7142)-19*go(F,7156,7232))*scale)/scale
+  const far=away(7105)
   if(F<7127)clip(c,0,0,x,900,()=>{
     const u=go(F,7105,7127)
-    const cx=786-68*u,w=423*(1-u)
-    q.paperboat(c,cx,472+66*u,w,P,0,1)
-    fade(c,1-u,()=>q.caret(c,...q.boatPoint(cx,472+66*u,w,0,1),39,M))
+    const cx=far.x-68*u,cy=far.y+66*u,w=far.w*(1-u)
+    q.paperboat(c,cx,cy,w,P,0,1)
+    fade(c,1-u,()=>q.caret(c,...q.boatPoint(cx,cy,w,0,1),w*75/818,M))
   })
   const area=[x,0,1600-x,900]
-  rect(c,...area,M)
   clip(c,...area,()=>{
-    const w=865+692*rush+73*follow
-    const p=art('A02',mix(763,1194-w*.5,rush),mix(-93,411-w*.473+9*follow,rush),w,{head:-1.6-3*follow},area).points
+    rect(c,x-1,0,1602-x,900,M)
+    const face=missedReply(F)
+    const p=art('A02',face.x,face.y,face.w,face.opt,area).points
     // The three white keystrokes leave a shrinking catchlight at the pupil.
     if(near){
       const [xx,yy]=p.eye
       for(let i=0;i<3;i++){
-        const t=(1-go(F,7257-i*14,7273-i*14))*(1-go(F,7244,7249)+go(F,7256,7262))
+        const t=go(F,7208,7224)*(1-go(F,7257-i*14,7273-i*14))
         if(t>0)dot(c,xx-22+i*10,yy+16,3.4*t,P)
       }
     }
   })
-  label('02   YOU',161,256,182,P)
-  for(let i=0;i<3;i++){
-    const phase=go(F,7131+i*18,7171+i*18)
-    const on=out(F,7131+i*18,7148+i*18)*(1-go(F,7257-i*14,7273-i*14))
-    dot(c,209+i*78,418-22*Math.sin(pi*phase),16*on,P)
-  }
+  // Keep the seam off the cheek. Only the real desk fold will cross her face.
+  fade(c,go(F,7105,7119),()=>label('02   YOU',161,256,182,P))
+  untype(s)
   const t=go(F,7135,7193),r=go(F,7229,7310)
-  const crack=go(F,7267,7277)*(1-go(F,7278,7298))
-  if(crack>0)line(c,209,418,209-160*crack,418+209*crack,M,2+3*crack)
-  const settle=1-go(F,7105,7136)
-  const ax=334+185*t-293*r+231*settle,ay=407+71*t+38*r+47*settle
-  q.pointer(c,ax,ay,1.2-.09*r-.47*settle,P,-.24+.32*t-.29*r)
+  const k=go(F,7105,7141),seek=go(F,7242,7268)
+  const ax=mix(far.arrow[0],334+185*t-293*r,k)
+  const ay=mix(far.arrow[1],407+71*t+38*r,k)-16*seek
+  q.pointer(c,ax,ay,mix(far.arrow[2],1.2-.09*r,k),P,-.24+.32*t-.29*r)
   s.protect.push([ax-8,ay-8,74,91])
-  if(F>=7299){
+  if(F>=7285){
     // Two faces of a folded sheet arrive from the same central split. The
     // pen tips are registered to the next table, continuing through the cut.
-    const u=go(F,7299,7327),dy=987*(1-u),edge=x=>dy+142*Math.abs(x-800)/800*(1-u)
+    const u=travel(F,7285,7327,.27,.37),dy=910*(1-u),edge=x=>dy+160*Math.abs(x-800)/800*(1-u)
     const mask=new Path2D()
     mask.moveTo(0,edge(0));mask.lineTo(800,edge(800));mask.lineTo(1600,edge(1600))
     mask.lineTo(1600,912);mask.lineTo(0,912);mask.closePath()
@@ -248,12 +262,8 @@ function dots(s){
   }
 }
 function tableQuestion(s){
-  const {c,F,q,table}=s
-  const slide=go(F,7327,7521),left=go(F,7340,7483),right=go(F,7389,7521)
-  const k=1.64+.24*slide,pan=32-35*slide
-  const open=1-go(F,7329,7358),release=go(F,7422,7489)
-  table(k,.25,1,pan,0,{gapL:.19+1.27*left+.49*open,gapR:.05+1.41*right+.25*release,
-    angleL:-.02-.34*open-.19*left-.18*release,angleR:-.02+.07*(1-right)+.14*right+.15*release})
+  const {c,F}=s
+  duet(s)
   // The second use of a question mark has a different destination. Here
   // the wave and mark come back to the *left* bearing of the next draft.
   const window=go(F,7518,7535)
@@ -261,20 +271,34 @@ function tableQuestion(s){
   s.layout.shadeEdge=base
   if(base>0)rect(c,0,0,1600,base,I)
   if(F<7536)return
+  const hull=s.layout.hullMark
+  // The question hits the repaired seam. Its displaced ink briefly hangs
+  // below the keel before rising toward the unsent message.
+  const xx=hull.x,yy=hull.y+hull.width*62/340
+  const wave=go(F,7567,7678)
+  if(wave>0&&wave<1)fade(c,.88*Math.sin(pi*wave),()=>{
+    const r=16+331*wave
+    for(let j=0;j<2;j++){
+      c.beginPath()
+      c.ellipse(xx,yy+5,Math.max(2,r-21*j),3+21*wave+4*j,0,0,2*pi)
+      c.strokeStyle=j?M:BLUE;c.lineWidth=j?1.7:3.2;c.stroke()
+    }
+  })
   const f=s.f,all=f.en.by.question.en,z=82,wt=568,ls=-1.45
   const width=f.measure(all,z,'user',wt,ls),px=800-width*.5,py=229+39*(1-go(F,7537,7549))
   const anchor=px+width-f.measure('?',z,'user',wt,ls)*.5
-  if(F<7692){
+  fade(c,1-travel(F,7678,7702),()=>{
     const bare=f.shown.replace(/\?$/,'')
     const w=word(s,bare,px,py,z,'user',wt,ls,P)
     if(f.shown.endsWith('?')){
       clip(c,anchor-40,py-92,80,70,()=>word(s,'?',anchor,py,z,'user',wt,ls,P,'center'))
     }else line(c,px+w+7,py+2,px+w+7,py-61,M,3)
-  }
+  })
   if(F<7579)return
-  const carry=go(F,7647,7715),x=mix(anchor,198,carry),amp=1-go(F,7647,7701)
+  const carry=go(F,7647,7715)
+  const x=mix(anchor,198,carry),amp=1-go(F,7647,7701)
   const y0=mix(py-8,286,out(F,7579,7596))
-  const y=X=>y0+28*go(F,7579,7624)*amp*Math.sin((X-227)*.019-.104*(F-7579))*Math.sin(pi*edge(198,1336,X))
+  const y=X=>y0+(25+6*attack(F,7614,20,30))*go(F,7579,7624)*amp*Math.sin((X-227)*.017-.071*(F-7579))*Math.sin(pi*edge(198,1336,X))
   const x0=mix(anchor,198,out(F,7579,7632))
   for(let j=2;j>=0;j--)fade(c,j?.35*amp:1-.76*carry,()=>curve(c,x0+68*j*amp,anchor,X=>y(X)+9*j*amp,M,3.2-j*.91,4))
   if(carry>0)line(c,anchor,286,mix(anchor,1366,carry),286,'#315657',2)

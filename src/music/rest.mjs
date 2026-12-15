@@ -1,28 +1,73 @@
 import {impression,accents} from './lead.mjs'
 // Four imprints of one sung spelling. Keep the matrices on the edges so that
 // the actor can hit the two dashes or see through each O, also in story mode.
-import {I,P,M,BLUE,go,mix,clamp} from '../core/shared.mjs'
-import {region,below,poly} from './paper.mjs'
+import {I,P,M,R,BLUE,go,mix,clamp} from '../core/shared.mjs'
+import {region,below,poly,inverse} from './paper.mjs'
+import {travel} from '../rhythm/travel.mjs'
 import {cast} from './press.mjs'
 const pi=Math.PI
+// Pass the same curved edge through the italic line and the incoming
+// lettering. It starts at the free end and runs back towards the knot.
+function hem(F,x){
+  const t=travel(F,10768+.013*x,10796+.013*x,.36,.36)
+  return mix(505-.089*x,66-.034*x,t)-46*Math.sin(Math.PI*t)*Math.cos((x-263)*.005)
+}
+function study(b){
+  const {F,n,rows,text}=b
+  const words=rows[117].s.split(' ')
+  const u=travel(F,10684,10705,.35,.45),lift=travel(F,10769,10797)
+  const clip=F>=10768?inverse(below(x=>hem(F,x)-14,4)):null
+  const clear=1-travel(F,10786,10794)
+  const fixed={align:'left',clip,decor:n!==118,alpha:clear}
+  const prefix=words.slice(0,2).join(' ')
+  const m=b.metric(prefix,81)
+  text(m,137,189-33*lift,0,0,I,fixed)
+  text(' '+words[2],137+m.w,189-33*lift+10*(1-u),81,441,I,{...fixed,alpha:u*clear})
+  const tail=travel(F,10686,10711,.34,.48)
+  text(words.slice(3).join(' '),300,313+26*(1-tail)-26*lift,104,560,I,
+    {...fixed,alpha:tail*(1-travel(F,10783,10794)),mode:'italic',a:-.106*go(F,10728,10776)-.048*lift})
+}
+function threadStroke(b){
+  const {F}=b
+  if(F<10768||F>10820)return
+  const flow=travel(F,10768,10796,.3,.4),trail=travel(F,10791,10811,.39,.41)
+  const start=109+863*trail,end=109+863*flow
+  if(end-start<.5)return
+  const shape=new Path2D()
+  const side=(x,h)=>{
+    const u=(x-start)/(end-start),z=Math.sin(Math.PI*u)
+    const align=travel(F,10795,10817,.29,.45)
+    const y=mix(hem(F,x),310-(x-502)*.185,align)
+    return y+h*z*(17+11*Math.sin(3*u))*(flow-trail)
+  }
+  shape.moveTo(start,side(start,1))
+  for(let x=start;x<end;x+=4)shape.lineTo(x,side(x,1))
+  shape.lineTo(end,side(end,0))
+  for(let x=end;x>start;x-=4)shape.lineTo(x,side(x,-1))
+  shape.closePath()
+  b.shape(shape,M,{alpha:1-travel(F,10796,10809)})
+}
 function love(b){
- const {F,n,layout:l,s,p,word,info}=b
- const part=go(F,10802,10843),a=n===119?-.185*(1-part):0
+ const {F,n,layout:l,word,info}=b
+ const pre=n===118,opening=n===119||pre,s=pre?b.rows[118].s:b.s,p=pre?0:b.p
+ const part=go(F,10802,10843),a=opening?-.185*(1-part):0
  const leave=n===119?go(F,10837,10847):0
  const u=go(p,.26,.58),relax=go(p,.59,.87)
  const drift=go(F,11504,11536)
- const [x,y,w,h,color]=n===119?[502+298*part,310-107*part-12*leave,816+43*part,182-26*part,I]:[800,742+16*drift,966,161,P]
+ const [x,y,w,h,color]=opening?[502+298*part,310-107*part-12*leave,816+43*part,182-26*part,I]:[800,742+16*drift,966,161,P]
  info.style='handoff-'+n
  // Extend the connecting strokes; the second one is the arrow’s contact point.
- const marks=n===119?[30+55*u-21*relax,36+70*u-26*relax]:[37+121*u,31+46*u]
+ const marks=opening?[30+55*u-21*relax,36+70*u-26*relax]:[37+121*u,31+46*u]
  const baseWidth=w-marks[0]-marks[1],run=cast(s,h,1e6,1.5),scale=baseWidth/run.advance
  const d=run.cells[4],end=(d.x+d.w/2)*scale+marks[0]+marks[1]-(w-baseWidth)/2
  const cx=n===128?932-26*drift-end:x
- word(s,cx,y,baseWidth,h,color,{a,alpha:1-leave,cell:g=>{
+ const clip=opening&&F<10811?below(x=>hem(F,x)+10,4):null
+ word(s,cx,y,baseWidth,h,color,{a,clip,decor:pre,alpha:1-leave,cell:g=>{
   const k=g.i,extend=k===2?marks[0]:k===4?marks[1]:0
   const dx=(k>2?marks[0]:0)+(k>4?marks[1]:0)+extend/2-(w-baseWidth)/2
   return {...g,x:g.x+dx*Math.cos(a),y:g.y+dx*Math.sin(a),w:g.w+extend}
  }})
+ if(pre)return
  if(n===119&&l.seam)for(const e of b.edges)b.shape(e.path,P,{clip:l.seam,stroke:I,sw:3.25,alpha:1-leave})
  info.advance=w
  info.dashes=b.edges.filter(e=>e.s==='-').map(e=>[e.x,e.y,e.w,e.a].map(x=>+x.toFixed(2)))
@@ -96,14 +141,12 @@ function algebra(b){
 function answer(b){
  const {F,s,n,info,layout:l,text,fit,metric,f,phrase}=b
  info.style='empty-room'
- if(n===117||n===118){
-   const words=s.split(' ')
-   if(n===117)text(s,137,189,81,725,I,{align:'left'})
-   else{
-    text(words.slice(0,3).join(' '),137,189,81,778,I,{align:'left'})
-    text(words.slice(3).join(' '),300,305,104,560,I,{align:'left',mode:'italic',a:-.106*go(F,10728,10776)})
-   }
- }else if(n===119||n===128)love(b)
+ if(n===117)text(s,137,189,81,725,I,{align:'left'})
+ else if(n===118||n===119){
+   if(n===118||F<10803)study(b)
+   threadStroke(b)
+   if(F>10774)love(b)
+ }else if(n===128)love(b)
  else if(n===120||n===121)waiting(b)
  else if(n===122||n===124){
    info.style=n===122?'question-dot':'typing-dots'
@@ -146,14 +189,15 @@ function twoDesks(b){
  }else if(n===81){
    const day=F>=7327
    // Both words are registered to one baseline, not opposite tracking curves.
-   const t=go(F,7302,7327),x=mix(404,800,t),clip=l.tableMask
+   const t=go(F,7311,7327),x=mix(404,800,t),clip=l.tableMask
    const parts=accents(b,'maybe',day?'#20695D':M)
    parts[1].inverted='#20695D'
    b.phrase(parts,x,160-12*t,83,450,day?I:P,{invert:clip,inverted:I,stroke:F>=7303&&F<7323?I:null,sw:4})
  }else if(n===82){
    const words=s.split(' '),gap=go(F,7380,7488)*35,k=go(F,7364,7432)
-   text(words.slice(0,3).join(' '),800,106-gap*.42,70,467+91*k,I)
-   text(words.slice(3).join(' '),800,185+gap*.58,75,478+85*k,I)
+   const x=800-15*go(F,7365,7436)
+   text(words.slice(0,3).join(' '),x,106-gap*.42,70,467+91*k,I)
+   text(words.slice(3).join(' '),x,185+gap*.58,75,478+85*k,I)
  }else if(n===83){
    const t=go(F,7518,7535),seam=l.shadeEdge??311*t,shade=region(0,0,1600,seam)
    word(s,800,144-50*t,931,137-22*t,I,{cell:g=>{
@@ -163,14 +207,24 @@ function twoDesks(b){
    if(t>0)for(const e of edges)b.shape(e.path,P,{clip:shade})
  }else if(n===84){
    const m=fit(s,75,877),page=region(0,0,1600,l.shadeEdge??(377+523*go(F,7683,7714)))
-   text(m,800,787,0,0,I,{invert:page,inverted:P})
-   line(800-m.w/2,845,800+m.w/2,845,I,2.4)
-   line(800-m.w/2,845,800+m.w/2,845,P,2.4,{clip:page})
- }else if(n===85)text(s,228,135,73,887,P,{align:'left',base:true})
+   const clear=1-go(F,7698,7715)
+   text(m,800,787+18*(1-clear),0,0,I,{invert:page,inverted:P,alpha:clear})
+   line(800-m.w/2,845,800-m.w/2+m.w*clear,845,I,2.4,{alpha:clear})
+   line(800-m.w/2,845,800-m.w/2+m.w*clear,845,P,2.4,{clip:page,alpha:clear})
+ }else if(n===85){
+    const rise=go(F,7715,7729),up=go(F,7850,7869)
+    text(s,228,135+26*(1-rise)-29*up,73,887,P,{align:'left',base:true,alpha:rise*(1-up)})
+  }
  else if(n===86){
-   const v=go(F,8078,8101),k=go(F,7870,7978)*(1-go(F,7996,8079))
-   const [x,y,w,h]=l.type||[845+283*v,98+43*v,1195-491*v,119-51*v]
-   word(s,x,y,w,h,M,{stroke:I,sw:4,cell:g=>{
+   const v=go(F,8066,8101),k=go(F,7870,7978)*(1-go(F,7996,8079))
+   const focus=l.macro||0
+   const [x,y,w,h]=l.type||[845+283*v-64*focus,98+43*v-8*focus,1195-491*v-68*focus,119-51*v-9*focus]
+   const strike=l.rejected
+   if(strike?.red){
+     const yy=y+h*.7+8
+     line(x+w*.5,yy,x+w*(.5-strike.block),yy,R,5,{alpha:strike.red})
+   }
+   word(s,x,y,w,h,M,{stroke:I,sw:4,alpha:go(F,7869,7882)*(1-go(F,8092,8109)),cell:g=>{
     if(g.i===0||g.i===s.length-1)return {...g,shear:(g.i===0?.18:-.18)*k}
     return g
    }})

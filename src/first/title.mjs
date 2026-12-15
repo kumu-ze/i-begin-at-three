@@ -2,16 +2,18 @@
 // The line through "at" and the liquid cut in "Three" inherit the same swell
 // seen in the pupil. The rewind mark is already inside that pupil at the cut.
 import {I,M,P,R,D,BLUE,pi,tau,mix,go,out,pulse,ring,clamp,at,save,clip,fade,rect,page,box,finish,dot,arc,path,line,curve,text,corners,scaleDial,voice,cropped,stage,below} from './kit.mjs'
+import {key,band,attack,quick,spring} from '../rhythm/time.mjs'
 import {signature} from '../core/credits.mjs'
 const {sin,cos,exp}=Math
 export function title(c,f){
  const {F,en,shared}=f
- const open=go(F,902,957),read=go(F,952,1013),breath=go(F,1001,1068),rush=go(F,1068,1130),snap=go(F,1150,1209)
+ const open=go(F,902,947),breath=go(F,995,1076)
+ const rush=go(F,1062,1156),snap=go(F,1145,1209)
  const close=go(F,1181,1209),ebb=go(F,1151,1187)
- const strike=(F,start)=>{const d=F-start;return d<0?0:exp(-d/10)*sin(d*.18)}
- const hit=strike(F,957)+.57*strike(F,985)+strike(F,1013)+strike(F,1068)+.6*strike(F,1123)
+ const hit=.47*attack(F,1010,37,53)
+ const bite=.48*band(F,'treble',5,15),pulseX=.55*go(F,1028,1104)
  const ex=398-43*breath+22*rush+404*snap,ey=493-91*breath+16*rush+29*snap
- const portrait=1570+161*(1-open)+355*breath+1298*rush+107*hit+1890*snap
+ const portrait=1570+161*(1-open)+355*breath+1298*rush+1890*snap
  const z=portrait/1672,offset=887-26*breath+17*ebb
  const edge=875+8*go(F,946,997)-61*breath+30*rush
  const story=[],title=[offset,780,650,67]
@@ -26,13 +28,13 @@ export function title(c,f){
    // The three marks first reflect the open file, then clear into the sea.
    fade(c,go(F,950,968),()=>{
      at(c,bx,by,0,z,()=>{
-       const a=movement*pi*1.7
+       const a=movement*pi*1.16+pi*.18*(quick(F,955,978)+quick(F,1012,1044)+quick(F,1067,1105))
        for(let i=0;i<3;i++){
          const spin=i%2?1:-1,b=2*pi*i/3+a*spin
          arc(c,0,0,126+i*19,b,b+.72+2.41*d,i===0?I:P,i===1?5:2.4)
          dot(c,(126+i*19)*cos(b),(126+i*19)*sin(b),i===0?4:2.4,i===0?I:P)
        }
-       const k=68-13*hit+45*d+51*e+67*snap
+       const k=68-17*hit+45*d+51*e+67*snap+3.2*bite
        dot(c,0,0,k,I)
        save(c,()=>{
          c.arc(0,0,k,0,tau);c.clip()
@@ -44,7 +46,7 @@ export function title(c,f){
          // The shared unfinished paper boat crosses the eye once.
          const travel=go(F,1014,1154)
          const shipX=mix(-177,216,travel),ph=(F-1000)*.073
-         const h=x=>27+10*sin(.021*x-ph)+6*sin(.041*x-.68*ph)
+         const h=x=>27+(11+7*pulseX)*sin(.021*x-ph)+6*sin(.041*x-.68*ph)-6*attack(F,1094,23,42)
          fade(c,go(F,1013,1046)*(1-ebb),()=>{
            curve(c,-220,220,h,P,2.8,3)
            for(let j=1;j<13;j++){
@@ -57,7 +59,7 @@ export function title(c,f){
          })
        })
        const glow=pulse(F,953,985,1027)+pulse(F,1036,1068,1108)
-       at(c,-65+42*e,-66-34*e,-.1+sin(movement*pi)*.2,(1+.51*glow)*(1-ebb),()=>{
+       at(c,-65+42*e,-66-34*e,-.1+sin(movement*pi)*.2,(1+.51*glow+.46*bite)*(1-ebb),()=>{
           path(c,[[-40,0],[-4,-3],[0,-43],[3,-3],[33,0],[3,3],[0,47],[-3,3]],P)
        })
      })
@@ -74,12 +76,12 @@ export function title(c,f){
  })
  if(open<1)fade(c,1-open,()=>{line(c,0,ey,1600,ey,P,3);dot(c,ex,ey,85,I);dot(c,ex,ey,86,M,3)})
 
- const [a,b,d]=en.titleIn.map((at,i)=>out(F,at-1,at+[21,23,28][i]))
+ const [a,b,d]=en.titleIn.map((at,i)=>go(F,at+(i?0:2),at+[20,23,28][i]))
  const [first,prep,end]=en.titleParts
  const phase=(F-1013)*.064
  const exit=go(F,1160,1192)
  const wave=x=>490+27*(breath-.96*ebb)*sin((x-1070)*.017-phase)
- const surf=x=>809-254*go(F,1033,1149)+35*sin(.013*x-phase)+16*sin(.021*x-.4*phase)
+ const surf=x=>809-254*go(F,1033,1149)+(35+11*pulseX)*sin(.013*x-phase)+16*sin(.021*x-.4*phase)-15*hit
  fade(c,a*(1-snap),()=>{
    const shift=670*go(F,1154,1191)
    story.push(voice(c,f,first,first,offset+48*(1-a)+shift,388-9*breath,'serif',197,605,-5,P,652).box)

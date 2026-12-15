@@ -1,5 +1,6 @@
 // One tabby. Coordinates in the root space of the ten provided SVGs.
 // The old kitten never appears underneath. One opaque contour is chosen per frame.
+import {stride} from './stride.mjs'
 import {tabby} from './tabby-data.mjs';
 import {I,P,M,rad,turn,fix,smooth,pulse,sat,mix} from './vector.mjs';
 import {track} from './expressions.mjs';
@@ -56,7 +57,7 @@ function poseFlex(F,id,opt,src){
  const t=(...a)=>track(F,...a),go=(a,b)=>smooth(a,b,F),p=(a,b,c)=>pulse(a,b,c,F);
  const [hx,hy]=src.head,[tx,ty]=src.tail;
  const flight=id==='run',landing=id==='land',hook=id==='sniff',drift=id==='drift',sit=id==='sit',second=F>4201;
- const hit=second?4289:4034;
+ const hit=second?4278:4034;
  const purr=hook?p(4978,4992,5006):0;
  const nose=hook?(go(4078,4090)-go(4093,4101)):0;
  const shy=hook?p(4093,4105,4128):0;
@@ -168,8 +169,8 @@ function trace(box,x,y,pts){
   }
  }
 }
-export function cat(ctx,opt={}){
- const {F=4064,pose=choose(F),layer='all',x=0,y=0,angle=0,paper=false,scale=1,pivot='body'}=opt;
+function poseFrame(opt){
+ const {F=4064,pose=choose(F),x=0,y=0,angle=0,paper=false,scale=1,pivot='body'}=opt;
  const src=catPoses[pose];if(!src)throw Error('Bad kitten pose '+pose);
  const move=poseFlex(F,pose,opt,src),at={};
  for(const [name,group] of Object.entries({nose:'nose',eye:'eye',head:'head',tail:'tail',tailTip:'tail',bands:'tail',band1:'tail',band2:'tail',body:'body',sole:'fore-near',raisedPaw:'fore-far'}))
@@ -178,10 +179,23 @@ export function cat(ctx,opt={}){
  const k=scale*src.scale,cs=k*Math.cos(angle),sn=k*Math.sin(angle);
  const map=([u,v])=>[x+(u-a)*cs-(v-b)*sn,y+(u-a)*sn+(v-b)*cs];
  const points=Object.fromEntries(Object.entries(at).map(([key,pos])=>[key,map(pos).map(fix)]));
+ const shapes=tabby[pose][paper?'paper':'ink'].map(([g,col,pad,ops])=>
+   [g,col,pad,ops.map(([op,...nums])=>{
+     const coords=[]
+     for(let i=0;i<nums.length;i+=2)coords.push(...map(move(g,nums[i],nums[i+1])).map(fix))
+     return [op,...coords]
+   })])
+ return {points,k,src,pose,shapes}
+}
+export function cat(ctx,opt={}){
+ const {layer='all',paper=false}=opt
+ const base=poseFrame(opt)
+ const {pose,k,src}=base
+ const {points,shapes}=opt.from&&opt.phase<1?stride(poseFrame({...opt.from,paper}),base,opt.phase,pose,opt.tailTime):base
  const sections={all:bucket(),tail:bucket(),head:bucket(),body:bucket(),arms:bucket(),paws:bucket(),bands:bucket(),ear:bucket(),band1:bucket(),band2:bucket()};
  let bandsD='',tailD='',headD='',mask='',glyphs=[];
  const small=opt.small??((src.view[2]-56)*k<112);
- for(const [g,col,toes,ops] of tabby[pose][paper?'paper':'ink']){
+ for(const [g,col,toes,ops] of shapes){
    if(small&&toes&&col!==(paper?P:I))continue;
    const band=g==='tail-bands',tail=g==='tail'||band,head=near.has(g),arm=paw(g);
    const box=bucket();
@@ -190,8 +204,7 @@ export function cat(ctx,opt={}){
     d+=op;
     if(op==='Z')continue;
     if(op==='M')unit++;
-    const pts=[];
-    for(let i=0;i<nums.length;i+=2)pts.push(...map(move(g,nums[i],nums[i+1])).map(fix));
+    const pts=nums.map(fix);
     trace(box,...last,pts);if(band)trace(sections['band'+unit],...last,pts);
     d+=pts.join(' ');last=pts.slice(-2);
    }

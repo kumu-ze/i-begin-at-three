@@ -13,8 +13,8 @@ export function fold(c,f,x,y,size,a,amount,ink){
    line(c,-94,62,-8,14,BLUE,1.8)
  })
 }
-export function archive(c,f){
- const F=f.F,t=(F-1210)/98
+export function archive(c,f,t=(f.F-1210)/98){
+ const F=f.F
  if(F<1308){
    // Three sides of the old window recede on a single axis.
    const punch=go(F,1212,1234)*(1-go(F,1283,1308))

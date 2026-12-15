@@ -2,7 +2,10 @@ import {water,swell,handState,radiusTip,hullState} from './water.mjs'
 import {pledge,nibPlan} from './pledge.mjs'
 import {cargo} from './cargo.mjs'
 import {opening} from './opening.mjs'
-const shots={...opening,...water,...cargo,...pledge}
+// Let the window complete the turn onto the desk across the cut. Only its
+// mask continues. The timing of the hands, hull and lettering is unchanged.
+const shots={...opening,...water,...cargo,...pledge,
+  C26:(c,f)=>f.F<5344?cargo.C25(c,f):pledge.C26(c,f)}
 export const ids=Object.freeze(Object.keys(shots).sort())
 export function render(c,f){
   const l=shots[f.shot.id](c,f)||{}
