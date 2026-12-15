@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941"><title>I Begin at Three / K05 / 5608</title>
+<g id="K05-plate-1" transform="matrix(1 0 0 1 0 0)">
+<g id="K05-left-2" transform="matrix(1 0 0 1 0 0)">
+<g id="K05-wrist-L-3" transform="matrix(0.9996682022499501 0.025758210542519443 -0.025758210542519443 0.9996682022499501 596.36 517)">
+<g id="K05-base-4" transform="matrix(1 0 0 1 -598 -517)">
+<path id="K05-sleeve-L-5" fill="#0B1B21" fill-rule="evenodd" d="M-640 148L-128 245 149 306 184 383 91 642-640 808Z"/>
+<path id="K05-cuff-L-6" fill="#FFEDD4" fill-rule="evenodd" stroke="#0B1B21" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M16 625Q57 442 127 331L180 339Q110 428 81 636Z"/>
+<path id="K05-cotton-L-7" fill="#FFEDD4" fill-rule="evenodd" d="M-225 224L142 306 151 316-230 233Z"/>
+<path id="K05-palm-L-8" fill="#FFEDD4" fill-rule="evenodd" stroke="#0B1B21" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M105 534Q112 458 155 385L295 322 399 290Q451 268 475 282L597 339Q620 347 629 364L657 456Q662 488 671 551C674 568 646 578 627 558L597 478 559 409Q518 402 469 367L490 472 589 561Q541 601 456 580Q378 529 321 566L242 590Q214 595 193 583Z"/>
+<path id="K05-knuckle-L-9" fill="#0B1B21" fill-rule="evenodd" d="M302 324L388 293Q384 332 465 361L519 399 550 475 504 475 408 445Q421 385 392 368Q350 328 302 324Z"/>
+<path id="K05-crease-L-10" fill="#0B1B21" fill-rule="evenodd" d="M355 407Q374 413 393 435L365 426Z M311 492Q366 509 378 522Q328 520 311 492Z"/>
+<path id="K05-index-shadow-L-11" fill="#0B1B21" fill-rule="evenodd" d="M469 348Q494 371 559 397L566 384Q571 417 595 453L608 518Q551 448 531 438Z"/>
+<g id="K05-curl-L-12" transform="matrix(0.9963154193597725 -0.0857647080445139 0.0857647080445139 0.9963154193597725 555 558)">
+<g id="K05-base-13" transform="matrix(1 0 0 1 -555 -558)">
+<path id="K05-ring-L-14" fill="#FFEDD4" fill-rule="evenodd" stroke="#0B1B21" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M485 577Q531 588 510 625C498 649 460 689 436 665Q416 626 485 577Z"/>
+<path id="K05-middle-L-15" fill="#FFEDD4" fill-rule="evenodd" stroke="#0B1B21" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M528 584Q580 575 574 623L522 666C490 691 476 627 528 584Z"/>
+<path id="K05-nail-L-16" fill="#0B1B21" fill-rule="evenodd" d="M502 649Q499 628 514 620L524 616Q502 611 499 640Z"/>
+</g>
+</g>
+</g>
+</g>
+<path id="K05-pencil-L-17" fill="#FFEDD4" fill-rule="evenodd" stroke="#0B1B21" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M268 224Q249 200 285 181Q298 175 310 188L668 594 698 656 713 683 686 662 632 628Z"/>
+<path id="K05-ferrule-L-18" fill="#0B1B21" fill-rule="evenodd" d="M297 220L310 208 395 302 385 313Z M633 626L666 593 697 654 686 661Z"/>
+<path id="K05-nib-L-19" fill="#0B1B21" fill-rule="evenodd" d="M687 658L697 654 713 683Z"/>
+<path id="K05-nib-glint-L-20" fill="#FFEDD4" fill-rule="evenodd" d="M662 612L671 604 690 645Z"/>
+<g id="K05-thumb-L-21" transform="matrix(0.9996303141009082 -0.027188878802179305 0.027188878802179305 0.9996303141009082 435 491.64)">
+<g id="K05-base-22" transform="matrix(1 0 0 1 -435 -490)">
+<path id="K05-thumb-pad-L-23" fill="#FFEDD4" fill-rule="evenodd" d="M405 440Q442 456 503 466Q558 484 605 511C649 531 627 588 570 582Q522 577 482 556Q433 540 352 544L344 490Z"/>
+<path id="K05-thumb-edge-L-24" fill="#0B1B21" fill-rule="evenodd" d="M408 439Q440 453 504 464Q547 475 609 510C653 539 630 589 568 583Q514 576 478 557Q436 542 346 545Q425 535 482 552Q565 585 593 574C626 567 637 533 603 516Q543 483 502 471Q443 460 408 439Z"/>
+<path id="K05-thumbnail-L-25" fill="#0B1B21" fill-rule="evenodd" d="M551 554Q550 533 566 513Q555 536 554 555L577 568Z M570 512L594 517 586 518Z"/>
+</g>
+</g>
+</g>
+</g>
+</svg>

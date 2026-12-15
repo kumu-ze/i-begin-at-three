@@ -1,0 +1,14 @@
+{
+  "name": "i-begin-at-three",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A paper boat, a context window and a 60 fps kinetic type film by Kumuze · Codex.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node preview.mjs",
+    "test": "node --test",
+    "storyboard": "node tools/storyboard.mjs"
+  }
+}

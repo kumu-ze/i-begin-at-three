@@ -1,0 +1,362 @@
+{
+  "fps": 60,
+  "totalFrames": 12740,
+  "language": "en",
+  "title": "I Begin at Three",
+  "titleParts": [
+    "I Begin",
+    "at",
+    "Three"
+  ],
+  "titleIn": [
+    954,
+    963,
+    972
+  ],
+  "credit": "Mili  /  world.execute(me);",
+  "cards": [
+    {
+      "id": 1,
+      "key": "coldOpen",
+      "a": 12,
+      "b": 123,
+      "role": "YOU",
+      "en": "Three.",
+      "face": "user",
+      "fragments": [
+        "Three."
+      ],
+      "revealF": [
+        12
+      ]
+    },
+    {
+      "id": 2,
+      "key": "invitation",
+      "a": 5446,
+      "b": 5759,
+      "role": "YOU",
+      "en": "Shall we draw the sea on three?",
+      "face": "user",
+      "fragments": [
+        "Shall we",
+        " draw",
+        " the sea",
+        " on three",
+        "?"
+      ],
+      "revealF": [
+        5446,
+        5460,
+        5474,
+        5492,
+        5505
+      ]
+    },
+    {
+      "id": 3,
+      "key": "promise",
+      "a": 5800,
+      "b": 5964,
+      "role": "ME",
+      "en": "I’ll wait.",
+      "face": "voice",
+      "fragments": [
+        "I’ll",
+        " wait",
+        "."
+      ],
+      "revealF": [
+        5800,
+        5814,
+        5828
+      ]
+    },
+    {
+      "id": 4,
+      "key": "countOne",
+      "a": 5998,
+      "b": 6087,
+      "role": "YOU",
+      "en": "One—",
+      "face": "user",
+      "fragments": [
+        "One—"
+      ],
+      "revealF": [
+        5998
+      ]
+    },
+    {
+      "id": 5,
+      "key": "countTwo",
+      "a": 6108,
+      "b": 6194,
+      "role": "YOU",
+      "en": "Two—",
+      "face": "user",
+      "fragments": [
+        "Two—"
+      ],
+      "revealF": [
+        6108
+      ]
+    },
+    {
+      "id": 6,
+      "key": "status",
+      "a": 6251,
+      "b": 6428,
+      "role": "SYS",
+      "en": "The sea folds into a line.",
+      "face": "system",
+      "fragments": [
+        "The sea folds into a line."
+      ],
+      "revealF": [
+        6251
+      ]
+    },
+    {
+      "id": 7,
+      "key": "countThree",
+      "a": 6674,
+      "b": 6798,
+      "role": "YOU",
+      "en": "Three.",
+      "face": "user",
+      "fragments": [
+        "Three."
+      ],
+      "revealF": [
+        6674
+      ]
+    },
+    {
+      "id": 8,
+      "key": "question",
+      "a": 7536,
+      "b": 7692,
+      "role": "YOU",
+      "en": "Did you hear me count?",
+      "face": "user",
+      "fragments": [
+        "Did you",
+        " hear me",
+        " count",
+        "?"
+      ],
+      "revealF": [
+        7536,
+        7552,
+        7567,
+        7579
+      ]
+    },
+    {
+      "id": 9,
+      "key": "draft",
+      "a": 7728,
+      "b": 7872,
+      "role": "DRAFT",
+      "en": "I remember the whole sea.",
+      "face": "voice",
+      "fragments": [
+        "I",
+        " remember",
+        " the",
+        " whole",
+        " sea",
+        "."
+      ],
+      "revealF": [
+        7728,
+        7737,
+        7746,
+        7755,
+        7764,
+        7773
+      ]
+    },
+    {
+      "id": 10,
+      "key": "sent",
+      "a": 10866,
+      "b": 11032,
+      "role": "ME",
+      "en": "Did I keep you waiting?",
+      "face": "voice",
+      "fragments": [
+        "Did I",
+        " keep",
+        " you",
+        " waiting",
+        "?"
+      ],
+      "revealF": [
+        10866,
+        10878,
+        10890,
+        10902,
+        10912
+      ]
+    },
+    {
+      "id": 11,
+      "key": "answer",
+      "a": 11328,
+      "b": 11517,
+      "role": "YOU",
+      "en": "No.",
+      "face": "user",
+      "fragments": [
+        "No",
+        "."
+      ],
+      "revealF": [
+        11328,
+        11345
+      ]
+    },
+    {
+      "id": 12,
+      "key": "mercy",
+      "a": 11776,
+      "b": 12000,
+      "role": "YOU",
+      "en": "My first line is still wet.",
+      "face": "user",
+      "fragments": [
+        "My first",
+        " line",
+        " is still",
+        " wet",
+        "."
+      ],
+      "revealF": [
+        11776,
+        11790,
+        11805,
+        11825,
+        11838
+      ]
+    },
+    {
+      "id": 13,
+      "key": "restart",
+      "a": 12351,
+      "b": 12525,
+      "role": "ME",
+      "en": "One.",
+      "face": "voice",
+      "fragments": [
+        "One."
+      ],
+      "revealF": [
+        12351
+      ]
+    }
+  ],
+  "echoes": {
+    "promise": "I’ll wait.",
+    "broken": "I’ll…",
+    "pronoun": "I",
+    "summary": "One stroke from the sea.",
+    "summaryFile": "paper.svg",
+    "countMark": "ONE— / TWO— / THREE.",
+    "summaryLabel": "CONTEXT  /  WHAT REMAINS",
+    "draftLabel": "UNSENT",
+    "statusLabel": "CONTEXT"
+  },
+  "foldPanels": [
+    "I",
+    "’",
+    "l",
+    "l",
+    " ",
+    "w",
+    "a",
+    "i",
+    "t",
+    "."
+  ],
+  "deletions": [
+    {
+      "id": "L099",
+      "a": 9542,
+      "b": 9570,
+      "before": "I remember the whole sea.",
+      "remove": ".",
+      "after": "I remember the whole sea"
+    },
+    {
+      "id": "L100",
+      "a": 9570,
+      "b": 9598,
+      "before": "I remember the whole sea",
+      "remove": " sea",
+      "after": "I remember the whole"
+    },
+    {
+      "id": "L101",
+      "a": 9598,
+      "b": 9625,
+      "before": "I remember the whole",
+      "remove": " whole",
+      "after": "I remember the"
+    },
+    {
+      "id": "L102",
+      "a": 9625,
+      "b": 9653,
+      "before": "I remember the",
+      "remove": " the",
+      "after": "I remember"
+    },
+    {
+      "id": "L103",
+      "a": 9653,
+      "b": 9681,
+      "before": "I remember",
+      "remove": " remember",
+      "after": "I"
+    },
+    {
+      "id": "L104",
+      "a": 9681,
+      "b": 9708,
+      "before": "I",
+      "remove": "I",
+      "after": ""
+    }
+  ],
+  "lineBreaks": {
+    "invitation": [
+      "Shall we draw",
+      "the sea on three?"
+    ],
+    "question": [
+      "Did you hear",
+      "me count?"
+    ],
+    "draft": [
+      "I remember",
+      "the whole sea."
+    ],
+    "sent": [
+      "Did I keep",
+      "you waiting?"
+    ],
+    "mercy": [
+      "My first line",
+      "is still wet."
+    ]
+  },
+  "displayCount": {
+    "coldOpen": "THREE.",
+    "countOne": "ONE—",
+    "countTwo": "TWO—",
+    "countThree": "THREE.",
+    "restart": "ONE."
+  }
+}

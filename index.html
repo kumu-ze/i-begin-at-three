@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I Begin at Three · Kumuze × Codex</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/core/screen.css">
+</head>
+<body>
+<header>
+  <div class="identity">
+    <svg width="47" height="36" viewBox="0 0 55 43" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 20 49 26 39 34 13 31Z M12 21 24 6 32 24 M24 6 23 23 M30 21 40 13 42 25 M4 36 Q13 33 25 37 T53 38"/>
+    </svg>
+    <div><h1>I Begin <em>at Three</em></h1><small>KUMUZE · CODEX</small></div>
+  </div>
+  <div class="actions">
+    <input type="file" id="audio" accept="audio/*,.m4a,.mp3,.wav" hidden>
+    <button id="sound" disabled>载入音乐</button>
+    <input type="file" id="lyrics" accept=".txt,.srt,.vtt,text/plain" hidden>
+    <button id="words" disabled>载入歌词</button>
+    <button id="wide" title="双击画面切换全屏">全屏</button>
+  </div>
+</header>
+<main>
+  <div class="viewer">
+    <div id="screen">
+      <canvas width="1600" height="900" aria-label="I Begin at Three 定稿动画，单击播放或暂停"></canvas>
+      <button id="poster" hidden aria-label="从第一帧播放"><img alt="片名与眼中漂浮的纸船"><span>▶　从头播放</span></button>
+      <div id="loading">正在排印…</div>
+    </div>
+    <input id="bar" type="range" min="0" value="0" max="13147" step="1" aria-label="时间轴">
+    <div class="transport">
+      <button id="play" disabled>播放</button>
+      <button id="prev" title="上一帧 ←" aria-label="上一帧">‹</button>
+      <button id="next" title="下一帧 →" aria-label="下一帧">›</button>
+      <output id="tc">00:00.00</output><span class="duration"> / 03:39.13</span>
+      <label class="pos">F <input id="frame" min="0" max="13147" value="0" type="number" aria-label="定位到帧"></label>
+      <button id="save">存 PNG</button>
+    </div>
+    <p id="notice" role="alert" hidden></p>
+    <div class="foot"><span id="status">静音 · 剧情版</span><span id="size">1600 × 900</span> · 60 FPS</div>
+  </div>
+  <aside>
+    <div class="heading"><span>STORYBOARD</span><span id="position"></span></div>
+    <h2 id="sceneTitle">分镜</h2>
+    <div id="act"> </div>
+    <p id="summary"></p>
+    <div class="nav">
+      <button id="earlier" title="上一段 [">← 上一段</button>
+      <button id="later" title="下一段 ]">下一段 →</button>
+    </div>
+    <label>主镜<select id="scene" aria-label="跳到主镜"></select></label>
+    <label>动作<select id="panel" aria-label="跳到动作"></select></label>
+    <label>范围<select id="segment" aria-label="播放范围"><option value="all">全片</option></select></label>
+    <button id="mode" disabled>显示歌词</button>
+    <div class="guide">空格播放或暂停，← → 逐帧，Shift + ← → 跳一秒。<br>音乐和歌词只在本页读取，刷新即清除。</div>
+  </aside>
+</main>
+<noscript>请启用 JavaScript 并使用本地预览服务器。</noscript>
+<script type="module" src="./src/app.mjs"></script>
+</body>
+</html>

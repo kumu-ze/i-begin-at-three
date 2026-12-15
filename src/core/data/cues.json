@@ -1,0 +1,1292 @@
+[
+  {
+    "n": 1,
+    "id": "L001",
+    "u": 1,
+    "a": 2,
+    "b": 100,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaa aa aaa aaaaa aaaa"
+  },
+  {
+    "n": 2,
+    "id": "L002",
+    "u": 2,
+    "a": 100,
+    "b": 171,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaaaa aa aaa aa"
+  },
+  {
+    "n": 3,
+    "id": "L003",
+    "u": 3,
+    "a": 171,
+    "b": 228,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAA"
+  },
+  {
+    "n": 4,
+    "id": "L004",
+    "u": 4,
+    "a": 228,
+    "b": 325,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaaa aaaa aaaaaa"
+  },
+  {
+    "n": 5,
+    "id": "L005",
+    "u": 5,
+    "a": 325,
+    "b": 378,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaa'a aaaaa"
+  },
+  {
+    "n": 6,
+    "id": "L006",
+    "u": 6,
+    "a": 378,
+    "b": 442,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAA AAAAAAAA"
+  },
+  {
+    "n": 7,
+    "id": "L007",
+    "u": 7,
+    "a": 442,
+    "b": 601,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa aa aa aaaa aaaaaaaaaa"
+  },
+  {
+    "n": 8,
+    "id": "L008",
+    "u": 8,
+    "a": 601,
+    "b": 661,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAAAAAA"
+  },
+  {
+    "n": 9,
+    "id": "L009",
+    "u": 9,
+    "a": 661,
+    "b": 770,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aa aaa aaa aaaaa"
+  },
+  {
+    "n": 10,
+    "id": "L010",
+    "u": 10,
+    "a": 770,
+    "b": 829,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaa'a aaaaa aaa"
+  },
+  {
+    "n": 11,
+    "id": "L011",
+    "u": 11,
+    "a": 829,
+    "b": 956,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAA"
+  },
+  {
+    "n": 12,
+    "id": "L012",
+    "u": 0,
+    "a": 956,
+    "b": 1013,
+    "em": false,
+    "kind": "title",
+    "pattern": ""
+  },
+  {
+    "n": 13,
+    "id": "L013",
+    "u": 12,
+    "a": 1778,
+    "b": 1862,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A'a a aaa aa aaaaaa"
+  },
+  {
+    "n": 14,
+    "id": "L014",
+    "u": 13,
+    "a": 1862,
+    "b": 1956,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaaa aaaa aaa aa"
+  },
+  {
+    "n": 15,
+    "id": "L015",
+    "u": 14,
+    "a": 1956,
+    "b": 2000,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 16,
+    "id": "L016",
+    "u": 15,
+    "a": 2000,
+    "b": 2074,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A'a a aaaaaa"
+  },
+  {
+    "n": 17,
+    "id": "L017",
+    "u": 16,
+    "a": 2074,
+    "b": 2173,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaaa aaaa aaa aa"
+  },
+  {
+    "n": 18,
+    "id": "L018",
+    "u": 17,
+    "a": 2173,
+    "b": 2220,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAAAAA"
+  },
+  {
+    "n": 19,
+    "id": "L019",
+    "u": 18,
+    "a": 2220,
+    "b": 2311,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A'a a aaaa aaaa"
+  },
+  {
+    "n": 20,
+    "id": "L020",
+    "u": 19,
+    "a": 2311,
+    "b": 2398,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa aaa aaa aaa aa aaa aa"
+  },
+  {
+    "n": 21,
+    "id": "L021",
+    "u": 20,
+    "a": 2398,
+    "b": 2438,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAA"
+  },
+  {
+    "n": 22,
+    "id": "L022",
+    "u": 21,
+    "a": 2438,
+    "b": 2536,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaaaaaaa aaaaaaaa"
+  },
+  {
+    "n": 23,
+    "id": "L023",
+    "u": 22,
+    "a": 2536,
+    "b": 2606,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa aaa aaa aa aa"
+  },
+  {
+    "n": 24,
+    "id": "L024",
+    "u": 23,
+    "a": 2606,
+    "b": 2663,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAAA"
+  },
+  {
+    "n": 25,
+    "id": "L025",
+    "u": 24,
+    "a": 2663,
+    "b": 2747,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaa aa aaaaaaa"
+  },
+  {
+    "n": 26,
+    "id": "L026",
+    "u": 25,
+    "a": 2747,
+    "b": 2856,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa AA, aa AA"
+  },
+  {
+    "n": 27,
+    "id": "L027",
+    "u": 26,
+    "a": 2856,
+    "b": 2968,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaaa aaaaa aa aaaaaa"
+  },
+  {
+    "n": 28,
+    "id": "L028",
+    "u": 27,
+    "a": 2968,
+    "b": 3077,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa aaaaa, aa aaaaa"
+  },
+  {
+    "n": 29,
+    "id": "L029",
+    "u": 28,
+    "a": 3077,
+    "b": 3189,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa, aa aaa aaaaaa"
+  },
+  {
+    "n": 30,
+    "id": "L030",
+    "u": 29,
+    "a": 3189,
+    "b": 3300,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A.A, aa A.A"
+  },
+  {
+    "n": 31,
+    "id": "L031",
+    "u": 30,
+    "a": 3300,
+    "b": 3410,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aa aaa aaaaa"
+  },
+  {
+    "n": 32,
+    "id": "L032",
+    "u": 31,
+    "a": 3410,
+    "b": 3549,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa aaaaaa, aa aaaaaa"
+  },
+  {
+    "n": 33,
+    "id": "L033",
+    "u": 32,
+    "a": 3549,
+    "b": 3577,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaa"
+  },
+  {
+    "n": 34,
+    "id": "L034",
+    "u": 33,
+    "a": 3577,
+    "b": 3713,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaa aaaa aaa aaa aaa"
+  },
+  {
+    "n": 35,
+    "id": "L035",
+    "u": 34,
+    "a": 3713,
+    "b": 3751,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAAAA"
+  },
+  {
+    "n": 36,
+    "id": "L036",
+    "u": 35,
+    "a": 3751,
+    "b": 3808,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaa"
+  },
+  {
+    "n": 37,
+    "id": "L037",
+    "u": 36,
+    "a": 3808,
+    "b": 3919,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaa aa aaaa aaaa"
+  },
+  {
+    "n": 38,
+    "id": "L038",
+    "u": 37,
+    "a": 3919,
+    "b": 3992,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAAAA"
+  },
+  {
+    "n": 39,
+    "id": "L039",
+    "u": 38,
+    "a": 3992,
+    "b": 4091,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaa aaaa aaa aaaaa"
+  },
+  {
+    "n": 40,
+    "id": "L040",
+    "u": 39,
+    "a": 4091,
+    "b": 4151,
+    "em": false,
+    "kind": "song",
+    "pattern": "A aaaa aaa aaa"
+  },
+  {
+    "n": 41,
+    "id": "L041",
+    "u": 40,
+    "a": 4151,
+    "b": 4201,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 42,
+    "id": "L042",
+    "u": 41,
+    "a": 4201,
+    "b": 4301,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaa aa aaa aaaaaaa"
+  },
+  {
+    "n": 43,
+    "id": "L043",
+    "u": 42,
+    "a": 4301,
+    "b": 4386,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa aaaa aaaaaaa, aaaaaaa"
+  },
+  {
+    "n": 44,
+    "id": "L044",
+    "u": 43,
+    "a": 4386,
+    "b": 4438,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAA"
+  },
+  {
+    "n": 45,
+    "id": "L045",
+    "u": 44,
+    "a": 4438,
+    "b": 4521,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A'a aa aaaaaaaa"
+  },
+  {
+    "n": 46,
+    "id": "L046",
+    "u": 45,
+    "a": 4521,
+    "b": 4613,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaaa aaaa aaa aa"
+  },
+  {
+    "n": 47,
+    "id": "L047",
+    "u": 46,
+    "a": 4613,
+    "b": 4650,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 48,
+    "id": "L048",
+    "u": 47,
+    "a": 4650,
+    "b": 4749,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A'a a aaaaaa"
+  },
+  {
+    "n": 49,
+    "id": "L049",
+    "u": 48,
+    "a": 4749,
+    "b": 4833,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaaa aaaa aaa"
+  },
+  {
+    "n": 50,
+    "id": "L050",
+    "u": 49,
+    "a": 4833,
+    "b": 4877,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAAAA"
+  },
+  {
+    "n": 51,
+    "id": "L051",
+    "u": 50,
+    "a": 4877,
+    "b": 4965,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A'a a aaaaa aaa"
+  },
+  {
+    "n": 52,
+    "id": "L052",
+    "u": 51,
+    "a": 4965,
+    "b": 5052,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaaa aaaa aaa aaaa"
+  },
+  {
+    "n": 53,
+    "id": "L053",
+    "u": 52,
+    "a": 5052,
+    "b": 5100,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 54,
+    "id": "L054",
+    "u": 53,
+    "a": 5100,
+    "b": 5188,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A'a aaa aaaa aaa"
+  },
+  {
+    "n": 55,
+    "id": "L055",
+    "u": 54,
+    "a": 5188,
+    "b": 5271,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa aaa'aa aaa aaaaa aa aa"
+  },
+  {
+    "n": 56,
+    "id": "L056",
+    "u": 55,
+    "a": 5271,
+    "b": 5311,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 57,
+    "id": "L057",
+    "u": 56,
+    "a": 5311,
+    "b": 5407,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaa aa aaaaaa"
+  },
+  {
+    "n": 58,
+    "id": "L058",
+    "u": 57,
+    "a": 5407,
+    "b": 5516,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A, aa A"
+  },
+  {
+    "n": 59,
+    "id": "L059",
+    "u": 58,
+    "a": 5516,
+    "b": 5633,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaaa aa aaaaaaaa"
+  },
+  {
+    "n": 60,
+    "id": "L060",
+    "u": 59,
+    "a": 5633,
+    "b": 5723,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa AA aa AA"
+  },
+  {
+    "n": 61,
+    "id": "L061",
+    "u": 60,
+    "a": 5723,
+    "b": 5860,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa, aaaaaa aa aaaa"
+  },
+  {
+    "n": 62,
+    "id": "L062",
+    "u": 61,
+    "a": 5860,
+    "b": 5956,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A, aa A"
+  },
+  {
+    "n": 63,
+    "id": "L063",
+    "u": 62,
+    "a": 5956,
+    "b": 6084,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa aa aaa aaaaa"
+  },
+  {
+    "n": 64,
+    "id": "L064",
+    "u": 63,
+    "a": 6084,
+    "b": 6205,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaaaaa, aaa aaaaaa"
+  },
+  {
+    "n": 65,
+    "id": "L065",
+    "u": 64,
+    "a": 6205,
+    "b": 6247,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaa"
+  },
+  {
+    "n": 66,
+    "id": "L066",
+    "u": 65,
+    "a": 6247,
+    "b": 6373,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaa aaaa aaaa"
+  },
+  {
+    "n": 67,
+    "id": "L067",
+    "u": 66,
+    "a": 6373,
+    "b": 6429,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAA"
+  },
+  {
+    "n": 68,
+    "id": "L068",
+    "u": 67,
+    "a": 6429,
+    "b": 6470,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaa"
+  },
+  {
+    "n": 69,
+    "id": "L069",
+    "u": 68,
+    "a": 6470,
+    "b": 6609,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaa aaaaaaa aa"
+  },
+  {
+    "n": 70,
+    "id": "L070",
+    "u": 69,
+    "a": 6609,
+    "b": 6650,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAA"
+  },
+  {
+    "n": 71,
+    "id": "L071",
+    "u": 70,
+    "a": 6650,
+    "b": 6729,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaa aaa aaaa aaaa"
+  },
+  {
+    "n": 72,
+    "id": "L072",
+    "u": 71,
+    "a": 6729,
+    "b": 6782,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaaa aaaa"
+  },
+  {
+    "n": 73,
+    "id": "L073",
+    "u": 72,
+    "a": 6782,
+    "b": 6846,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaaa aaaa"
+  },
+  {
+    "n": 74,
+    "id": "L074",
+    "u": 73,
+    "a": 6846,
+    "b": 6891,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaaa aaaa"
+  },
+  {
+    "n": 75,
+    "id": "L075",
+    "u": 74,
+    "a": 6891,
+    "b": 6942,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaaa aaaa"
+  },
+  {
+    "n": 76,
+    "id": "L076",
+    "u": 75,
+    "a": 6942,
+    "b": 7032,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaaa aaaa aa aa"
+  },
+  {
+    "n": 77,
+    "id": "L077",
+    "u": 76,
+    "a": 7032,
+    "b": 7095,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 78,
+    "id": "L078",
+    "u": 77,
+    "a": 7095,
+    "b": 7134,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaa"
+  },
+  {
+    "n": 79,
+    "id": "L079",
+    "u": 78,
+    "a": 7134,
+    "b": 7247,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaa aaaaa aaa aaa aaaaaaaaa"
+  },
+  {
+    "n": 80,
+    "id": "L080",
+    "u": 79,
+    "a": 7247,
+    "b": 7299,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 81,
+    "id": "L081",
+    "u": 80,
+    "a": 7299,
+    "b": 7358,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa aaaaa"
+  },
+  {
+    "n": 82,
+    "id": "L082",
+    "u": 81,
+    "a": 7358,
+    "b": 7489,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa aaaaa aaa aaa'a aaaaa aa aa"
+  },
+  {
+    "n": 83,
+    "id": "L083",
+    "u": 82,
+    "a": 7489,
+    "b": 7538,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAAAAA"
+  },
+  {
+    "n": 84,
+    "id": "L084",
+    "u": 83,
+    "a": 7538,
+    "b": 7715,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaaaaaaa aaaa aaa"
+  },
+  {
+    "n": 85,
+    "id": "L085",
+    "u": 84,
+    "a": 7715,
+    "b": 7869,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaa aaaa aaaa aaaa"
+  },
+  {
+    "n": 86,
+    "id": "L086",
+    "u": 85,
+    "a": 7869,
+    "b": 8109,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAA AAAAAAAAA"
+  },
+  {
+    "n": 87,
+    "id": "L087",
+    "u": 86,
+    "a": 8878,
+    "b": 8933,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 88,
+    "id": "L088",
+    "u": 87,
+    "a": 8933,
+    "b": 8988,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 89,
+    "id": "L089",
+    "u": 88,
+    "a": 8988,
+    "b": 9044,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 90,
+    "id": "L090",
+    "u": 89,
+    "a": 9044,
+    "b": 9099,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 91,
+    "id": "L091",
+    "u": 90,
+    "a": 9099,
+    "b": 9155,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 92,
+    "id": "L092",
+    "u": 91,
+    "a": 9155,
+    "b": 9210,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 93,
+    "id": "L093",
+    "u": 92,
+    "a": 9210,
+    "b": 9265,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 94,
+    "id": "L094",
+    "u": 93,
+    "a": 9265,
+    "b": 9321,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 95,
+    "id": "L095",
+    "u": 94,
+    "a": 9321,
+    "b": 9376,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 96,
+    "id": "L096",
+    "u": 95,
+    "a": 9376,
+    "b": 9432,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 97,
+    "id": "L097",
+    "u": 96,
+    "a": 9432,
+    "b": 9487,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 98,
+    "id": "L098",
+    "u": 97,
+    "a": 9487,
+    "b": 9542,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 99,
+    "id": "L099",
+    "u": 98,
+    "a": 9542,
+    "b": 9570,
+    "em": true,
+    "kind": "song",
+    "pattern": "Aaa,"
+  },
+  {
+    "n": 100,
+    "id": "L100",
+    "u": 98,
+    "a": 9570,
+    "b": 9598,
+    "em": true,
+    "kind": "song",
+    "pattern": "aaa,"
+  },
+  {
+    "n": 101,
+    "id": "L101",
+    "u": 98,
+    "a": 9598,
+    "b": 9625,
+    "em": true,
+    "kind": "song",
+    "pattern": "aaaaa"
+  },
+  {
+    "n": 102,
+    "id": "L102",
+    "u": 99,
+    "a": 9625,
+    "b": 9653,
+    "em": true,
+    "kind": "song",
+    "pattern": "Aa,"
+  },
+  {
+    "n": 103,
+    "id": "L103",
+    "u": 99,
+    "a": 9653,
+    "b": 9681,
+    "em": true,
+    "kind": "song",
+    "pattern": "aaa,"
+  },
+  {
+    "n": 104,
+    "id": "L104",
+    "u": 99,
+    "a": 9681,
+    "b": 9708,
+    "em": true,
+    "kind": "song",
+    "pattern": "aaa"
+  },
+  {
+    "n": 105,
+    "id": "L105",
+    "u": 100,
+    "a": 9708,
+    "b": 9753,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 106,
+    "id": "L106",
+    "u": 101,
+    "a": 9753,
+    "b": 9794,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaa"
+  },
+  {
+    "n": 107,
+    "id": "L107",
+    "u": 102,
+    "a": 9794,
+    "b": 9905,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaa aaaa aaaa aaa aaa"
+  },
+  {
+    "n": 108,
+    "id": "L108",
+    "u": 103,
+    "a": 9905,
+    "b": 9956,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 109,
+    "id": "L109",
+    "u": 104,
+    "a": 9956,
+    "b": 10017,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaa"
+  },
+  {
+    "n": 110,
+    "id": "L110",
+    "u": 105,
+    "a": 10017,
+    "b": 10130,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaa A aaa aa aaaa aaaa"
+  },
+  {
+    "n": 111,
+    "id": "L111",
+    "u": 106,
+    "a": 10130,
+    "b": 10185,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 112,
+    "id": "L112",
+    "u": 107,
+    "a": 10185,
+    "b": 10308,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa A aaa aaaa aaa aaaa"
+  },
+  {
+    "n": 113,
+    "id": "L113",
+    "u": 108,
+    "a": 10308,
+    "b": 10358,
+    "em": false,
+    "kind": "song",
+    "pattern": "A aaaa aaa aaa"
+  },
+  {
+    "n": 114,
+    "id": "L114",
+    "u": 109,
+    "a": 10358,
+    "b": 10414,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  },
+  {
+    "n": 115,
+    "id": "L115",
+    "u": 110,
+    "a": 10414,
+    "b": 10494,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaa aa aaa aaaaaaa"
+  },
+  {
+    "n": 116,
+    "id": "L116",
+    "u": 111,
+    "a": 10494,
+    "b": 10630,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aa aaa aaaaaaa, aa"
+  },
+  {
+    "n": 117,
+    "id": "L117",
+    "u": 112,
+    "a": 10630,
+    "b": 10686,
+    "em": false,
+    "kind": "song",
+    "pattern": "A'aa aaaaaaa"
+  },
+  {
+    "n": 118,
+    "id": "L118",
+    "u": 113,
+    "a": 10686,
+    "b": 10791,
+    "em": false,
+    "kind": "song",
+    "pattern": "A'aa aaaaaaa aaa aa aaaaaaaa"
+  },
+  {
+    "n": 119,
+    "id": "L119",
+    "u": 114,
+    "a": 10791,
+    "b": 10847,
+    "em": true,
+    "kind": "song",
+    "pattern": "AA-A-AAA"
+  },
+  {
+    "n": 120,
+    "id": "L120",
+    "u": 115,
+    "a": 10847,
+    "b": 10910,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaaaa aa"
+  },
+  {
+    "n": 121,
+    "id": "L121",
+    "u": 116,
+    "a": 10910,
+    "b": 11014,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaaaa aa, A aaa aaaaaa aaa"
+  },
+  {
+    "n": 122,
+    "id": "L122",
+    "u": 117,
+    "a": 11014,
+    "b": 11068,
+    "em": true,
+    "kind": "song",
+    "pattern": "AA-A-AAA"
+  },
+  {
+    "n": 123,
+    "id": "L123",
+    "u": 118,
+    "a": 11068,
+    "b": 11255,
+    "em": false,
+    "kind": "song",
+    "pattern": "A aaaa aaa aaaaaaaaa aaaaaaaaaa aa"
+  },
+  {
+    "n": 124,
+    "id": "L124",
+    "u": 119,
+    "a": 11255,
+    "b": 11304,
+    "em": true,
+    "kind": "song",
+    "pattern": "AA-A-AAA"
+  },
+  {
+    "n": 125,
+    "id": "L125",
+    "u": 120,
+    "a": 11304,
+    "b": 11380,
+    "em": false,
+    "kind": "song",
+    "pattern": "Aaaaaa aaa aaa aaaa"
+  },
+  {
+    "n": 126,
+    "id": "L126",
+    "u": 121,
+    "a": 11380,
+    "b": 11444,
+    "em": false,
+    "kind": "song",
+    "pattern": "A aa aaaaaaa,"
+  },
+  {
+    "n": 127,
+    "id": "L127",
+    "u": 121,
+    "a": 11444,
+    "b": 11477,
+    "em": false,
+    "kind": "song",
+    "pattern": "aaaaaaa aa"
+  },
+  {
+    "n": 128,
+    "id": "L128",
+    "u": 122,
+    "a": 11477,
+    "b": 11613,
+    "em": true,
+    "kind": "song",
+    "pattern": "AA-A-AAA"
+  },
+  {
+    "n": 129,
+    "id": "L129",
+    "u": 123,
+    "a": 12344,
+    "b": 12584,
+    "em": true,
+    "kind": "song",
+    "pattern": "AAAAAAAAA"
+  }
+]

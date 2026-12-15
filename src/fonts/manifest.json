@@ -1,0 +1,93 @@
+[
+  {
+    "file": "sourceserif4/SourceSerif4-VF.ttf",
+    "source": "https://github.com/google/fonts/blob/main/ofl/sourceserif4/SourceSerif4%5Bopsz%2Cwght%5D.ttf",
+    "fontName": "SourceSerif4Roman-Regular",
+    "version": "Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601",
+    "bytes": 1209508,
+    "sha256": "97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b",
+    "axes": {
+      "wght": [
+        200.0,
+        400.0,
+        900.0
+      ],
+      "opsz": [
+        8.0,
+        20.0,
+        60.0
+      ]
+    },
+    "cmap": 918,
+    "checkedCodepoints": 77,
+    "license": "sourceserif4/OFL.txt",
+    "licenseSHA256": "6eff752a37f2300fcb32b7ba29ffc771996f92da8251c2e6badaa3b4a05d7b63"
+  },
+  {
+    "file": "sourceserif4/SourceSerif4-Italic-VF.ttf",
+    "source": "https://github.com/google/fonts/blob/main/ofl/sourceserif4/SourceSerif4-Italic%5Bopsz%2Cwght%5D.ttf",
+    "fontName": "SourceSerif4Italic-Italic",
+    "version": "Version 4.004;hotconv 1.0.116;makeotfexe 2.5.65601",
+    "bytes": 855432,
+    "sha256": "15fbc7e4679489a501998c3669272637a6646388ef7e4bd77eebb5bf967a1f42",
+    "axes": {
+      "wght": [
+        200.0,
+        400.0,
+        900.0
+      ],
+      "opsz": [
+        8.0,
+        20.0,
+        60.0
+      ]
+    },
+    "cmap": 918,
+    "checkedCodepoints": 77,
+    "license": "sourceserif4/OFL.txt",
+    "licenseSHA256": "6eff752a37f2300fcb32b7ba29ffc771996f92da8251c2e6badaa3b4a05d7b63"
+  },
+  {
+    "file": "inter/Inter-VF.ttf",
+    "source": "https://github.com/google/fonts/blob/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+    "fontName": "Inter-Regular",
+    "version": "Version 4.001;git-66647c0bb",
+    "bytes": 876576,
+    "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+    "axes": {
+      "opsz": [
+        14.0,
+        14.0,
+        32.0
+      ],
+      "wght": [
+        100.0,
+        400.0,
+        900.0
+      ]
+    },
+    "cmap": 2849,
+    "checkedCodepoints": 77,
+    "license": "inter/OFL.txt",
+    "licenseSHA256": "26dab55086aad1f00eb79ec805e90424170ff2b5d243a934cf04447a75995c0a"
+  },
+  {
+    "file": "jetbrainsmono/JetBrainsMono-VF.ttf",
+    "source": "https://github.com/google/fonts/blob/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",
+    "fontName": "JetBrainsMono-Regular",
+    "version": "Version 2.211",
+    "bytes": 187208,
+    "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+    "axes": {
+      "wght": [
+        100.0,
+        400.0,
+        800.0
+      ]
+    },
+    "cmap": 976,
+    "checkedCodepoints": 77,
+    "license": "jetbrainsmono/OFL.txt",
+    "licenseSHA256": "25a5447330f5ce68637e21e6d200f4564ae92a7614accb4b8a79bc51a98720ad"
+  }
+]

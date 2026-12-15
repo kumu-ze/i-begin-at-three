@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.ttf binary
+*.png binary
+*.jpg binary
+*.gif binary
+# Keep upstream notices byte-for-byte identical to the checksums in the font manifest.
+src/fonts/*/OFL.txt -text -whitespace

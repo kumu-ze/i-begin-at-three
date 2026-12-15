@@ -1,0 +1,185 @@
+import {I,M,P,R,sat,smooth,pulse,bell,mix,rad,turn} from './vector.mjs';
+import {anchors} from './anchors.mjs';
+// Key spacing is in 60p file frames. Gaze is signed, blink=1 is closed.
+export const track=(t,...a)=>{
+ if(t<=a[0])return a[1];
+ for(let i=2;i<a.length;i+=2)if(t<=a[i])return mix(a[i-1],a[i+1],smooth(a[i-2],a[i],t));
+ return a.at(-1);
+}
+const bellAt=(f,n)=>bell(n-6,n,n+3,n+12,f);
+const defaultFrames={A01:5920,A02:7180,A03:9462,A04:9402,A05:9912,A06:12108,A08:3404,K01:240,K04:10040,K06:9802};
+export function acting(id,opt={}){
+ const F=opt.F??defaultFrames[id]??0, f=F;
+ const go=(a,b)=>smooth(a,b,F),bl=n=>bellAt(f,n),p=(a,b,c)=>pulse(a,b,c,F),t=(...k)=>track(F,...k);
+ let gazeX=0,gazeY=0,blink=0,brow=0,mouth=0,smile=0,jaw=0,head=0,nod=0,shoulder=0,hair=0,scarf=0,tail=0,wrist=0,curl=0;
+ if(id==='A01'){
+   const answer=F>=5700,echo=F>=10000,window=F>=4400&&!answer;
+   const start=echo?10207:answer?5776:window?4447:1567;
+   const d=F-start;
+   const look=smooth(5,19,d),yes=smooth(10,34,d);
+   gazeX=-.08-.92*look;
+   gazeY=.85*look;
+   smile=.02+yes*(answer?1:.75);
+   if(window){
+    gazeY=.42-.91*go(4512,4624)-.28*go(4680,4799);
+    gazeX=-.8+.31*go(4600,4640)-.25*go(4747,4764);
+    blink=bl(4554)+bl(4813);smile=.68-.53*go(4634,4743);
+    brow=go(4634,4743);head=1.8*go(4580,4810);
+   }else if(answer){
+    // Four syllables. The echo gets through this sentence; the new face cannot.
+    const s=d-(echo?27:24);
+    mouth=track(s,-1,0,7,.69,14,.48,23,.04,32,.32,39,.27,46,.10,56,.68,67,.5,73,.14,82,.44,98,.04,106,0);
+    blink=echo?smooth(13,23,d):bellAt(d,140);
+    gazeY-=.54*smooth(44,70,d);
+    brow=.9*yes-.55*smooth(90,139,d);smile-=mouth*.3;
+    head=-3.1*pulse(4,36,95,d)+1.5*pulse(40,102,186,d);
+    nod=8*pulse(4,37,96,d)-4*pulse(49,101,179,d);
+   }else{
+    blink=bl(1661);gazeY*=.88;
+    head=-2.6*p(1576,1607,1670);nod=6*p(1576,1612,1670);
+    mouth=.2*p(1602,1615,1629);
+   }
+   jaw=mouth*6.5;
+   shoulder=-7*pulse(8,33,108,d)+5*smooth(20,106,d);
+   hair=-14*pulse(16,46,120,d)+7*pulse(81,139,211,d);
+   scarf=24*pulse(12,68,193,d)-12*smooth(86,203,d);
+   tail=26*pulse(19,95,212,d)-9*smooth(120,220,d);
+ }else if(id==='A02'){
+   if(F<7000){
+    blink=1-go(6801,6814);
+    gazeX=-.86+.26*go(6826,6840);gazeY=.82-1.03*go(6821,6838);
+    head=-2.1+2.8*go(6828,6860);nod=15-19*go(6825,6861);
+    mouth=.08+.43*go(6807,6832)-.29*go(6842,6881);brow=.74*go(6821,6846);
+    shoulder=-10*p(6794,6821,6882);
+    hair=12*p(6798,6817,6841)-14*p(6830,6852,6883);
+    scarf=15*p(6791,6821,6873);tail=-11*p(6799,6830,6883);
+   }else if(F<8000){
+    gazeX=t(7105,-.19,7141,-.34,7155,-.89,7173,-.89,7180,-.70,7216,-.70,7230,-.96);
+    gazeY=t(7105,.58,7140,.57,7153,-.22,7211,-.24,7232,.08);
+    blink=bl(7251);mouth=t(7105,.41,7161,.38,7220,.1,7272,.43);
+    brow=.18+.82*go(7161,7228);head=-1.6*go(7150,7215);
+    nod=4+5*p(7115,7143,7220);shoulder=-11*go(7182,7270);
+    hair=9*p(7155,7193,7255);
+   }else if(F<10000){
+    gazeX=t(8102,.35,8121,.26,8132,-.88,8174,-.83,8191,-.32,8246,-.52,8263,-.93);
+    gazeY=t(8102,.8,8119,.76,8133,-.83,8226,-.75,8273,.14);
+    blink=bl(8211);brow=.64;mouth=.36+.14*p(8112,8177,8250);
+    nod=10-30*go(8124,8159)+8*go(8258,8296);head=-3.7*go(8129,8193);
+    shoulder=-13*p(8114,8166,8319);hair=21*p(8132,8156,8198)-9*p(8161,8191,8241);
+    scarf=24*p(8134,8161,8245);tail=28*p(8144,8181,8298);
+   }else{
+    gazeX=-1.34+.11*go(10317,10377);gazeY=-.08+.49*go(10301,10352);
+    head=-1.5*go(10226,10307);blink=bl(10374);brow=.52+.37*go(10244,10344);
+    mouth=t(10207,.18,10241,.12,10258,.5,10279,.35,10304,.64,10325,.14,10391,0,10460,0);
+    shoulder=-8*p(10242,10299,10377)+9*go(10336,10412);hair=7*p(10335,10380,10422);
+   }
+   jaw=mouth*9;
+ }
+ return {F,gazeX,gazeY,blink,brow,mouth,smile,jaw,head,nod,shoulder,hair,scarf,tail,wrist,curl,...opt,F};
+}
+import {pin} from './clasp.mjs';export {pin};
+// Eye drawn in a 116×75 local socket. Right side is its outer lash.
+export function eye(p,label,x,y,k,angle,flip,v,aspect=1,reflect=0,laugh=0){
+ const open=1-sat(v.blink),gx=v.gazeX*(flip?-1:1),gy=v.gazeY;
+ p.g(label,x,y,flip?-k:k,rad(angle),()=>{
+   const q=mix(27-45*laugh,-39,open), y0=mix(13,1,open),y1=mix(11,9,open),base=mix(26-43*laugh,36,open);
+   const lid='M-58 '+y0+'C-27 '+q+' 32 '+(q-3)+' 58 '+y1;
+   const socket=lid+'C43 '+(base+3)+' -26 '+(base-2)+' -58 '+y0+'Z';
+   if(open>.08){
+    p.clip('lid-aperture',socket,()=>{
+      p.p('sclera',socket,P);
+      p.g('gaze',-4+gx*16,2+gy*8,1,0,()=>{
+       p.o('limbus',0,0,30,35,I);
+       p.o('iris',0,3,27,31,M);
+       p.o('pupil',0,-2,5.7,10.6,I);
+       if(reflect>0){
+        p.p('third-stroke',`M5 -4h${14*reflect}v4H5Z`,P);
+       }else{
+        p.o('catchlight',11-gx*6,-9-gy*2,5.7,3.3,P);
+       }
+      });
+    });
+    const b=base-6;
+    p.p('rim',`M-56 ${y0+1}C-26 ${base-2} 42 ${base+3} 58 ${y1}C48 ${base+4} -26 ${base+2} -56 ${y0+1}Z`,I);
+    p.p('lower-lashes',`M18 ${b-1}l14 9 -3 -10 13 -2 9 8 -2 -11 11 4 -6 -10Z`,I);
+   }
+   if(open<.23){
+     p.p('sleep',lid+`Q71 ${y1-2} 81 ${y1-13}Q72 ${y1-1} 59 ${y1+4}L73 ${y1+4}Q61 ${y1+9} 46 ${y1+10}L54 ${y1+17}Q36 ${y1+14} 30 ${y1+16}C5 ${q+12} -39 ${q+4} -58 ${y0+1}Z`,I,I,1.4);
+     return;
+   }
+   p.p('lash',lid+`L75 ${y1-8} 63 ${y1-10} 82 ${y1-18}Q66 ${y1-16} 49 ${q*.6}L58 ${q*.6-11}Q49 ${q*.6-4} 37 ${q*.6-7}L45 ${q*.6-18}Q33 ${q*.6-10} 25 ${q*.6-11}C-4 ${q-13} -38 ${q-8} -58 ${y0}Z`,I);
+   if(open>.36)p.p('crease',`M-51 ${q+5}Q-19 ${q-17} 6 ${q-15}Q-32 ${q-16} -51 ${q+5}Z`,I);
+ },k*aspect);
+}
+function smileMouth(p,v){
+ const m=sat(v.mouth),s=v.smile;
+ p.g('lips',483,515,1,rad(-21),()=>{
+   p.p('corner',`M-32 2Q-4 ${2+4*s} 35 ${2-6*s}Q31 ${2+16*m} 0 ${5+3*s+13*m}Q-26 ${6+10*m} -32 2`,I);
+   if(m>.20)p.p('breath',`M-19 ${3+4*s}Q-1 ${5+4*s} 22 ${2+1*s}Q7 ${6+4*s+8*m} -19 ${3+4*s}Z`,P);
+ },1);
+}
+function blankMouth(p,v){
+ const z=sat(v.mouth),k=.82+.28*z;
+ p.g('lips',562,706,k,0,()=>{
+  p.p('mouth',`M-34 6Q-26 ${-1-17*z} -6 ${-1-15*z}Q23 ${-2-16*z} 34 6Q1 ${5+30*z} -34 6`,I);
+  if(z>.08)p.p('lower-lip',`M-21 5Q1 ${-1-3*z} 21 5Q-1 ${4+3*z} -21 5Z`,P);
+ });
+}
+export function faces(p,id,opt){
+ const v=acting(id,opt),a=anchors[id].points,[nx,ny]=a.clavicle,A=id==='A01';
+ const r=rad(v.head),j=v.jaw,h=v.hair;
+ const [cx,cy]=a.jaw;
+ function flex(x,y,g,c){
+   let X=x,Y=y;
+   const body=A?smooth(570,672,y):smooth(780,891,y),weight=1-body;
+   const [u,w]=turn(x,y,nx,ny,r*weight);
+   X=u;Y=w+v.nod*weight;
+   const lower=smooth(cy-127,cy-10,y)*(1-smooth(cy+5,cy+40,y))*(1-smooth(74,178,Math.abs(cx-x)));
+   Y+=lower*j;
+   const brow=A?(1-smooth(7,22,Math.abs(y-308)))*smooth(387,455,x)*(1-smooth(541,618,x)):
+    (1-smooth(9,30,Math.abs(y-431)))*smooth(343,427,x)*(1-smooth(661,764,x));
+   Y-=brow*v.brow*(A?10:15);
+   let ends=(A?Math.max(smooth(360,160,x),smooth(692,871,x)):Math.max(smooth(401,169,x),smooth(694,883,x)))*smooth(208,530,y)*(1-body);
+   X+=h*ends;
+   Y+=h*.27*ends;
+   if(y<159){const fringe=smooth(152,21,y);X+=h*.64*fringe;Y+=h*.35*fringe}
+   const cloth=A?smooth(795,1161,x)*smooth(379,478,y):smooth(1060,1380,y)*smooth(473,581,x)*smooth(899,779,x);
+   if(A){
+    const upper=smooth(793,610,y);
+    Y+=cloth*mix(v.tail,v.scarf,upper);
+    X-=Math.abs(v.scarf)*.18*cloth;
+   }else X+=cloth*mix(v.scarf,v.tail,smooth(621,773,x));
+   Y+=body*v.shoulder*smooth(A?1038:1425,A?763:1092,y);
+   return [X,Y];
+ }
+ // Keep only the paint that belongs to the drawing. The old traces
+ // included flecks on the ears, lashes, collar and around the old hairpin.
+ const tint=A?[0,1,2,13,32,44,45,46,47]:[0,1,2,3,19,71,72,77,78]
+ const erase=A?[1,3,4,5,6,8,10,12,21,22,23,24,26,27,29]:[1,4,8,16,17,24,29]
+ p.plate(id,flex,(g,c)=>g==='mint'?tint.includes(c.id):g!=='paper'||!erase.includes(c.id),{},id,{ink:A?2.8:3.75});
+ p.around('neck',nx,ny,r,0,v.nod,()=>{
+   if(A){
+    p.p('temple-glint','M572 199Q616 218 633 246Q603 219 572 199Z',M)
+    p.p('ear-sweep','M573 281Q624 303 673 322Q629 318 573 281Z',P)
+    p.p('upper-orbit','M437 384Q443 326 456 292L518 275 586 324 613 343 572 366 581 390 490 423 443 401Z',P);
+    p.g('brow',0,-6*v.brow,1,0,()=>p.p('worry','M435 338Q471 282 580 307Q501 292 438 325Z',I));
+    p.p('lock-under','M506 255Q563 363 607 390C558 363 546 311 534 277Z',I);
+    eye(p,'near-eye',521,373,.88,-22,false,v,.76);
+    p.p('far-orbit','M358 401Q368 390 384 394L386 418Q404 407 427 429L433 448 393 475Q371 453 358 401Z',P);
+    eye(p,'far-eye',401,441,.41,-32,true,v,1.32);
+    p.p('bang','M382 374Q388 411 365 432L354 456Q384 440 389 401Z',I);
+    smileMouth(p,v);
+    pin(p,688,262,51,-12,!!opt.mirror);
+   }else{
+    p.p('right-cheek','M595 466L722 459 737 498 759 515 780 558 749 560 748 596 611 603Z',P);
+    p.p('left-cheek','M352 528L366 509 391 480 427 462 469 457 501 480 509 529 529 556 510 600 381 599 357 560 343 553Z',P);
+    eye(p,'left-eye',446,542,.99,-2,true,v,1,1);
+    eye(p,'right-eye',680,542,.99,2,false,v,1,1);
+    p.p('fringe-left','M405 434L430 427 390 503Z M470 416Q473 478 452 509Q480 479 486 403Z M498 441Q498 508 507 528L496 551 484 563Q521 530 527 476Z',I);
+    p.p('fringe-right','M681 348Q710 436 735 512L765 535 746 506 704 392Z',I);
+    blankMouth(p,v);
+    pin(p,809,389,69,5);
+   }
+ });
+ return {flex};
+}
