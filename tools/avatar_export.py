@@ -3,10 +3,10 @@ from pathlib import Path
 import base64,subprocess,sys,os,shutil
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parent
-plain='--plain' in sys.argv
-DEST=ROOT.parent/'character'/('plain' if plain else 'clasp')
+DEST=ROOT.parent/'character'/'clasp'
 def main():
-    subprocess.run(['node','portraits.mjs']+(['--plain'] if plain else []),cwd=ROOT,check=True)
+    subprocess.run(['node','portraits.mjs',*sys.argv[1:]],cwd=ROOT,check=True)
+    selected=sys.argv[1] if len(sys.argv)>1 else None
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('MV_BROWSER'),headless=True,args=['--disable-gpu','--force-color-profile=srgb'])
         page=browser.new_page()
@@ -16,6 +16,10 @@ def main():
             d.mkdir(exist_ok=True)
             sheet[folder]=[]
             for file in sorted((DEST/'SVG'/folder).glob('*.svg')):
+                svg=file.read_text(encoding='utf8')
+                sheet[folder].append(svg)
+                if selected is not None and file.stem!=selected:
+                    continue
                 result=page.evaluate("""async ([src,opaqueBackground])=>{
                     const img=new Image()
                     img.src=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'}))
@@ -29,7 +33,7 @@ def main():
                     let clear=0,opaque=0
                     for(let i=3;i<buf.length;i+=4){clear+=buf[i]===0;opaque+=buf[i]===255}
                     return [c.toDataURL('image/png').split(',')[1],clear,opaque]
-                }""",[file.read_text(encoding='utf8'),folder=='Background'])
+                }""",[svg,folder=='Background'])
                 png,z,o=result
                 if folder=='Background':assert o==2048**2
                 else:assert z>2048**2*.09 and o>2048**2*.3
@@ -39,7 +43,6 @@ def main():
                 if folder=='Background' and ff:
                     raw=subprocess.check_output([ff,'-v','error','-nostdin','-f','image2pipe','-i','pipe:0','-frames:v','1','-pix_fmt','rgb24','-compression_level','9','-c:v','png','-f','image2pipe','pipe:1'],input=raw)
                 out.write_bytes(raw)
-                sheet[folder].append(file.read_text(encoding='utf8'))
                 print(folder,file.stem,'empty',z,'opaque',o)
         for mode in ('gallery',):
             grid=page.evaluate("""async ([sheet,round])=>{

@@ -39,7 +39,11 @@ export function listeningEye(p,v,far){
         p.g('look',x,y,sign,0,()=>{
           p.o('limbus',0,0,far?27:26,29,I)
           p.o('iris',0,1,far?25:24,27,M)
-          p.p('shade','M-28 -2Q0 -16 28 -4V-32H-28Z',I)
+          const shade=()=>p.p('shade','M-28 -2Q0 -16 28 -4V-32H-28Z',I)
+          if(v.portrait){
+            const r=far?25:24
+            p.clip('iris-shade',`M-${r} 1a${r} 27 0 1 1 ${r*2} 0a${r} 27 0 1 1 -${r*2} 0Z`,shade)
+          }else shade()
           p.o('pupil',0,-2,6.5,11.5,I)
           p.o('catchlight',-5,-9,4.8,5.1,P)
           p.o('glint',8,-3,1.7,1.7,P)
@@ -90,10 +94,22 @@ export function breathe(p,opt){
  p.around('chin',nx,ny,a,0,v.nod,()=>{
    p.p('far-temple','M398 555Q431 551 459 535L476 563 422 603Z',P);
    p.p('near-temple','M503 518L517 459 589 437 619 456 650 436 636 462 671 491 627 513 536 559Z',P);
+   // At avatar scale, cover the last ink chips of the original printed
+   // lashes before placing the two live eyes and the foreground fringe.
+   if(v.portrait){
+     p.p('far-corner','M390 566 L402 550 L438 558 L426 613 L402 594Z',P)
+     p.p('near-corner','M612 433 L641 428 655 441 648 453 640 459 613 457Z',P)
+   }
    listeningEye(p,v,true)
    listeningEye(p,v,false)
-   p.p('fringe-left','M365 527 Q392 554 402 587 Q388 574 381 566 L365 578Z',I)
-   p.p('stray','M568 392Q620 482 684 489Q655 486 629 455Q607 430 582 388Z',I)
+   const fringe=v.portrait
+     ? 'M358 526 Q393 538 398.5 569 C402 586 406 597 415.5 610.7 L374 614Z'
+     : 'M365 527 Q392 554 402 587 Q388 574 381 566 L365 578Z'
+   p.p('fringe-left',fringe,I)
+   const stray=v.portrait
+     ? 'M568 392Q620 482 684 489Q656 484 632 453Q607 426 582 388Z'
+     : 'M568 392Q620 482 684 489Q655 486 629 455Q607 430 582 388Z'
+   p.p('stray',stray,I)
    p.p('mouth-cover','M525 640L612 612 625 633 577 675 528 672Z',P);
    p.p('smile',`M538 655Q563 ${648+16*v.smile} 612 ${643-18*v.smile}Q576 ${657+10*v.smile} 538 660Z`,I);
    pin(p,736,284,62,7);

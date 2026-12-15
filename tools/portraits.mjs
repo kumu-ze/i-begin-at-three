@@ -3,8 +3,8 @@
 import {draw} from '../src/art/index.mjs'
 import {I,M,P,R} from '../src/art/vector.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
-const plain=process.argv.includes('--plain')
-const target=new URL(plain?'../character/plain/':'../character/clasp/',import.meta.url)
+const [selected,...extra]=process.argv.slice(2)
+const target=new URL('../character/clasp/',import.meta.url)
 const rect=(col)=>`<path fill="${col}" d="M0 0H1024V1024H0Z"/>`
 const disc=(x,y,r,col,w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" ${w?'stroke="'+col+'" fill="none" stroke-width="'+w+'"':'fill="'+col+'"'}/>`
 const shape=(col,d,w=0)=>`<path ${w?'fill="none" stroke="'+col+'" stroke-width="'+w+'"':'fill="'+col+'"'} d="${d}"/>`
@@ -30,22 +30,13 @@ export const presets=[
  ['02-Echo','A01',533,418,883,{F:10245,mirror:true,blink:1,smile:.86},still,true],
  ['03-Three','A02',563,571,1170,{F:7180,gazeX:-.28,gazeY:.06,head:-1,nod:0,mouth:.25},orbit],
  ['04-Giggle','A08',517,427,918,{F:3406},burst],
- ['05-Hush','A06',601,513,1050,{F:12120,blink:.25,gazeX:-.6,smile:.95},dusk],
+ ['05-Hush','A06',601,513,1050,{F:12120,blink:.25,gazeX:-.6,smile:.95,portrait:true},dusk],
  ['06-Cry','A05',488,451,1000,{F:9914},loud]
 ]
 function portrait([name,id,cx,cy,span,opt,bg,mirror],solid){
  const k=1024/span
- let {svg}=draw(null,id,{x:512-k*cx,y:512-k*cy,scale:k,...opt})
- if(plain){
-   // Remove the entire accessory, its pad and its local coordinate group.
-   // All animated hair curves underneath are preserved, including the flyaways.
-   const target=/<g id="A\d+-clasp-\d+"[^>]*>\s*<path id="[^"]+hair-bed[^>]+>\s*<g [^>]+>\s*<path id="[^"]+blossom[^>]+>\s*<\/g>\s*<\/g>/
-   if(!target.test(svg))throw Error('Missing clasp group '+name)
-   svg=svg.replace(target,'')
-   // The cry pose had a small isolated mint sliver under the metal disc.
-   if(id==='A05')svg=svg.replace(/M750\.3 271\.93C[^MZ]*Z/,'')
-   if(/clasp|hair-bed|blossom/.test(svg))throw Error('Unexpected clasp remnant '+name)
- }
+ const {svg}=draw(null,id,{x:512-k*cx,y:512-k*cy,scale:k,...opt})
+ if(!svg.includes('-clasp-')||!svg.includes('-blossom-'))throw Error('Missing hair clip in '+name)
  return `<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 1024 1024">
 <title>Codex · ${name.slice(3)}</title>
 <desc>I Begin at Three • Kumuze · Codex • ${solid?'Background':'Alpha'} • ${id} / ${opt.F}</desc>
@@ -55,14 +46,16 @@ ${svg}</g>
 </svg>
 `
 }
+const rows=selected===undefined?presets:presets.filter(([name])=>name===selected)
+if(!rows.length||extra.length)throw Error('Choose one portrait: '+presets.map(([name])=>name).join(', '))
 for(const solid of [false,true]){
  const folder=solid?'Background':'Transparent'
  const dir=new URL('SVG/'+folder+'/',target)
  await mkdir(dir,{recursive:true})
- for(const row of presets){
+ for(const row of rows){
    const src=portrait(row,solid)
    if(/NaN|Infinity|undefined|<image |<script |<foreignObject /.test(src))throw Error(row[0])
    await writeFile(new URL(row[0]+'.svg',dir),src)
  }
 }
-console.log('Wrote '+presets.length+' pairs of editable portraits.')
+console.log('Wrote '+rows.length+' portrait(s) with solid and transparent backgrounds.')

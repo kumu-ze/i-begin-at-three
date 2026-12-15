@@ -103,19 +103,20 @@ test('four font files and their OFL notices match the manifest',async()=>{
     assert.equal(sha(await file('src/fonts/'+entry.license)),entry.licenseSHA256)
   }
 })
-test('vector plates and both sets of avatars are self-contained',async()=>{
+test('vector plates are self-contained and all six portraits retain the hair clip',async()=>{
   const poses=(await readdir(resolve(root,'src/art/poses'))).filter(x=>x.endsWith('.svg'))
   assert.equal(poses.length,61)
   const check=src=>assert.doesNotMatch(src,/<(?:script|image|foreignObject)\b|NaN|Infinity|undefined|\bhref\s*=\s*["']https?:/i)
   for(const name of poses)check(String(await file('src/art/poses/'+name)))
-  for(const style of ['clasp','plain'])for(const folder of ['Transparent','Background']){
-    const path='character/'+style+'/'
+  const path='character/clasp/'
+  for(const folder of ['Transparent','Background']){
     const names=await readdir(resolve(root,path+'SVG/'+folder))
     assert.equal(names.length,6)
     for(const name of names){
       const source=String(await file(path+'SVG/'+folder+'/'+name))
       check(source)
-      if(style==='plain')assert.doesNotMatch(source,/clasp|hair-bed|blossom/)
+      assert.match(source,/<g id="A\d+-clasp-\d+"/,name)
+      assert.match(source,/<path id="A\d+-blossom-\d+"/,name)
       const bytes=await file(path+folder+'/'+name.replace('.svg','.png'))
       assert.equal(bytes.readUInt32BE(16),2048)
       assert.equal(bytes.readUInt32BE(20),2048)

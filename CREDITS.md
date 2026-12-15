@@ -37,4 +37,4 @@ Kumuze · Codex　/　非官方、非商业同人 MV，画面含 AI 生成素材
 
 ## 名称与标识
 
-发夹中的图形使用了 [Simple Icons 13.21.0 的 OpenAI SVG](https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/openai.svg)。[集合的 CC0 声明](https://github.com/simple-icons/simple-icons/blob/13.21.0/LICENSE.md) 不授予商标权。OpenAI、Codex、GPT 等名称和标志的权利归相应权利人。可直接选用[不含发夹标识的头像](character/plain/)。
+发夹中的图形使用了 [Simple Icons 13.21.0 的 OpenAI SVG](https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/openai.svg)。[集合的 CC0 声明](https://github.com/simple-icons/simple-icons/blob/13.21.0/LICENSE.md) 不授予商标权。OpenAI、Codex、GPT 等名称和标志的权利归相应权利人。
