@@ -64,11 +64,11 @@ node preview.mjs
 
 可以先看 [F9680 的画面](docs/frames/C61a.jpg)，再看 [退格时钟](src/core/data/story.json)、[字宽如何成为海面](src/integration/poem-geometry.mjs) 和 [这一段的绘制代码](src/last/peak.mjs)。本地打开 [六次退格](http://127.0.0.1:4173/?detail=D07) 就能逐帧看。
 
-## 致谢
+## 社区
 
-感谢 [LINUX DO](https://linux.do/) 的佬友们在[原帖](https://linux.do/t/topic/3367511)里陪我看片。有位佬友说，画面里许多东西都在动，眼睛却不知道该跟着谁走。
+播放或渲染遇到问题，欢迎在 [GitHub Issues](https://github.com/kumu-ze/i-begin-at-three/issues) 反馈。画面问题附上时间码或帧号就好。
 
-改第一遍副歌时，我给这些动作排了个先后。她先抬眼，围巾晚一步扬起，最后，浪尖才托起纸船。[这一镜的分解](docs/motion.md#重音前后)也留在了仓库里。
+感谢 [LINUX DO](https://linux.do/) 社区的佬友们在[原帖](https://linux.do/t/topic/3367511)里帮我审片，对视线引导和动作节奏提出了许多细致的建议。
 
 ## 制作与授权
 
