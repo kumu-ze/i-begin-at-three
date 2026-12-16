@@ -66,7 +66,9 @@ node preview.mjs
 
 ## 社区
 
-感谢 [LINUX DO](https://linux.do/) 的佬友们陪我一起打磨这支 MV。
+感谢 [LINUX DO](https://linux.do/) 的佬友们陪我一起打磨这支 MV。第一遍副歌里，她先抬眼，风吹起围巾，浪头再托起纸船。这几秒的节奏，是听了大家的建议后一点点改出来的。
+
+如果你参考了这里的分镜、动效或代码，能在作品简介里顺手附上 [GitHub 仓库](https://github.com/kumu-ze/i-begin-at-three) 或 [B 站原片](https://www.bilibili.com/video/BV1ZcCRzGEA3/) 的链接就更好了。
 
 ## 制作与授权
 
