@@ -101,10 +101,16 @@ export function eye(p,label,x,y,k,angle,flip,v,aspect=1,reflect=0,laugh=0){
  p.g(label,x,y,flip?-k:k,rad(angle),()=>{
    const q=mix(27-45*laugh,-39,open), y0=mix(13,1,open),y1=mix(11,9,open),base=mix(26-43*laugh,36,open);
    const shut=1-open,fan=smooth(.07,.81,open)
-   const start=y0+shut,end=y1+5*shut,mid=q+10*shut,tip=q-3+14*shut
-   const lid=`M-58 ${start}C-27 ${mid} 32 ${tip} 58 ${end}`
+   // A01's lashes turn down into the same tapered line as the Echo portrait.
+   // Share the moving edge with the iris mask throughout the blink.
+   const echo=label==='near-eye', t=(a,b)=>mix(a,b,open)
+   const x0=echo?t(-58.278,-58):-58, x1=echo?t(41.091,58):58
+   const l=echo?t(-31.534,-27):-27, r=echo?t(5.609,32):32
+   const start=echo?t(14.172,1):y0+shut,end=echo?t(21.845,9):y1+5*shut
+   const mid=echo?t(34.841,-39):q+10*shut,tip=echo?t(33.622,-42):q-3+14*shut
+   const lid=`M${x0} ${start}C${l} ${mid} ${r} ${tip} ${x1} ${end}`
    const loL=mix(mid,base-2,open),loR=mix(tip,base+3,open)
-   const floor=`C${32+11*open} ${loR} ${-27+open} ${loL} -58 ${start}`
+   const floor=`C${r+11*open} ${loR} ${l+open} ${loL} ${x0} ${start}`
    const socket=lid+floor+'Z'
    if(open>.001){
     p.clip('lid-aperture',socket,()=>{
@@ -120,13 +126,29 @@ export function eye(p,label,x,y,k,angle,flip,v,aspect=1,reflect=0,laugh=0){
        }
       });
     });
-    p.p('rim',`M58 ${end}${floor} C-26 ${loL+4*open} 48 ${loR+open} 58 ${end}Z`,I)
-    if(fan>0)p.g('lower-taper',35,base-6,fan,0,()=>p.p('lower-lashes','M-17 -1l14 9 -3 -10 13 -2 9 8 -2 -11 11 4 -6 -10Z',I))
+    p.p('rim',`M${x1} ${end}${floor} C${echo?l+open:-26} ${loL+4*open} ${echo?r+16*open:48} ${loR+open} ${x1} ${end}Z`,I)
+    if(echo&&fan>0){
+     // Each lower lash is rooted on the moving rim, even halfway through a blink.
+     for(const u of [.13,.32]){
+      const z=1-u, at=(a,b,c,d)=>z*z*z*a+3*z*z*u*b+3*z*u*u*c+u*u*u*d
+      const tangent=(a,b,c,d)=>z*z*(a-b)+2*z*u*(b-c)+u*u*(c-d)
+      const angle=Math.atan2(tangent(end,loR,loL,start),tangent(x1,r+11*open,l+open,x0))
+      p.g('lower-taper',at(x1,r+11*open,l+open,x0),at(end,loR,loL,start),fan,angle,
+        ()=>p.p('lower-lash','M-5 -.7Q-1 6 9 11Q4 5 3 -.7Z',I))
+     }
+    }else if(fan>0)p.g('lower-taper',35,base-6,fan,0,()=>p.p('lower-lashes','M-17 -1l14 9 -3 -10 13 -2 9 8 -2 -11 11 4 -6 -10Z',I))
    }
    // One contour follows the open and closed poses. The fan turns outward
    // continuously. No frame swaps the lower silhouette for a different lash.
    const d=(closed,raised)=>mix(closed,raised,fan)
-   const wing=`L${d(74,75)} ${d(y1-3,y1-8)} ${d(73,63)} ${d(y1-6,y1-10)} ${d(81,82)} ${d(y1-13,y1-18)}
+   const wing=echo?`
+     Q${t(50.999,66)} ${t(25.499,6)} ${t(60.503,75)} ${t(22.488,1)}
+     Q${t(54.809,68)} ${t(21.074,1)} ${t(51.021,63)} ${t(17.447,-1)}
+     Q${t(68.325,74)} ${t(16.971,-3)} ${t(74.04,82)} ${t(10.333,-10)}
+     Q${t(64.962,65)} ${t(11.958,-7)} ${t(58.215,49)} ${t(9.983,-23)}
+     Q${t(67.719,55)} ${t(6.973,-27)} ${t(74.285,58)} ${t(-2.438,-36)}
+     C${t(34.972,30)} ${t(21.817,-19)} ${t(-24.765,-24)} ${t(28.763,-70)} ${x0} ${start}Z`
+     :`L${d(74,75)} ${d(y1-3,y1-8)} ${d(73,63)} ${d(y1-6,y1-10)} ${d(81,82)} ${d(y1-13,y1-18)}
      Q${d(72,66)} ${d(y1-3,y1-16)} ${d(52,49)} ${d(y1+1,q*.6)}
      L${d(62,58)} ${d(y1-5,q*.6-11)}Q${d(53,49)} ${d(y1-3,q*.6-4)} ${d(39,37)} ${d(.61*q+.39*y1-2,q*.6-7)}
      L45 ${d(.61*q+.39*y1-5,q*.6-18)} Q33 ${d(q-5,q*.6-10)} 25 ${d(q-4,q*.6-11)}
@@ -205,9 +227,12 @@ export function faces(p,id,opt){
     p.p('temple-glint','M572 199Q616 218 633 246Q603 219 572 199Z',M)
     p.p('ear-sweep','M573 281Q624 303 673 322Q629 318 573 281Z',P)
     p.p('upper-orbit','M437 384Q443 326 456 292L518 275 586 324 613 343 572 366 581 390 490 423 443 401Z',P);
+    p.p('temple-clear','M493 300L518 275 530 254C548 277 577 293 592 323L615 346 609 358Q604 373 638 398L648 403 660 407 665 418 607 435 571 491 540 480 490 423Z',P);
     p.g('brow',0,-6*v.brow,1,0,()=>p.p('worry','M435 338Q471 282 580 307Q501 292 438 325Z',I));
-    p.p('lock-under','M506 255Q563 363 607 390C558 363 546 311 534 277Z',I);
+    p.p('lock-under','M503 255Q530 306 553 320Q540 304 532 253L514 250Q511 255 512 260Z',I);
     eye(p,'near-eye',521,373,.88,-22,false,v,.76);
+    p.p('side-lock','M593 306C625 371 624 427 563 478C610 429 616 368 581 306Z',I);
+    p.p('wind-tip','M598 334C618 374 632 395 663 411C630 401 613 380 598 334Z',I);
     p.p('far-orbit','M358 401Q368 390 384 394L386 418Q404 407 427 429L433 448 393 475Q371 453 358 401Z',P);
     eye(p,'far-eye',401,441,.41,-32,true,v,1.32);
     p.p('bang','M382 374Q388 411 365 432L354 456Q384 440 389 401Z',I);

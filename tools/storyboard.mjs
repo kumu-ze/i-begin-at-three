@@ -27,7 +27,7 @@ const link=s=>'['+s.split('/').at(-1)+'](../src/'+s+'.mjs)'
 const csv=[row(['chapter','shot','panel','in_frame','out_exclusive','duration_frames','tc_in','tc_out_exclusive',
   'still','name','action','asset','details','story_cards','source'])]
 const book=[
-  '# I Begin at Three · R14.1 分镜', '',
+  '# I Begin at Three · R14.2 分镜', '',
   '[返回首页](../README.md) · [下载镜表 CSV](storyboard.csv) · [英文叙事诗](poem.md) · [镜内动作](#details)', '',
   '79 个主镜分为 127 个动作段，另有片尾。图取自运行中的剧情层，保留画内叙事诗。时码按 60 fps 写作 §分:秒:帧§，出点属于下一段。点击图可查看剧照，点击代码名可读对应的绘制函数。', '',
   '本地启动后，用 §?cut=C17c§ 跳到动作起点，用 §?frame=3504§ 看同一张剧照。', '',

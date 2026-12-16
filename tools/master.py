@@ -108,7 +108,7 @@ def main():
         subprocess.run([ff, '-v', 'error', '-n', '-nostdin', '-f', 'concat', '-safe', '1',
                         '-i', str(queue), '-i', str(opt.audio), '-map', '0:v:0', '-map', '1:a:0',
                         '-c', 'copy', '-map_metadata', '-1', '-map_chapters', '-1', '-movie_timescale', '60000',
-                        '-video_track_timescale', '60000', '-metadata', 'title=I Begin at Three · R14.1',
+                        '-video_track_timescale', '60000', '-metadata', 'title=I Begin at Three · R14.2',
                         '-metadata', 'artist=Kumuze · Codex', '-metadata', 'comment=Music by Mili · world.execute(me);',
                         '-movflags', '+faststart', str(done)], check=True)
         verify(done, opt.width, TOTAL)

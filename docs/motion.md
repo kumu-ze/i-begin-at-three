@@ -73,7 +73,7 @@ python -m pip install -r tools/requirements.txt av numpy
 python -m playwright install chromium
 node --test
 python tools/render.py --check-all --width 384 --lyrics local/song.en.srt
-python tools/master.py --width 3840 --jobs 5 --crf 12 --preset medium --audio local/song.m4a --lyrics local/song.en.srt --out out/R14.1-print.mp4
+python tools/master.py --width 3840 --jobs 5 --crf 12 --preset medium --audio local/song.m4a --lyrics local/song.en.srt --out out/R14.2-print.mp4
 ```
 
 内存不够时可把 `--jobs` 改为 1 或 2。要校验声轨对应的起音表，可运行下列命令。分析结果只在内存中比较，另存新表时加 `--out` 与一个未使用的文件名。

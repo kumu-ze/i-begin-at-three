@@ -2,7 +2,7 @@
   <a href="https://www.bilibili.com/video/BV1ZcCRzGEA3/"><img width="864" src="docs/title.gif" alt="I Begin at Three — Kumuze · Codex。她的眼睛里漂着一艘纸船。"></a>
 </p>
 
-<h1 align="center">I Begin at Three · R14.1</h1>
+<h1 align="center">I Begin at Three · R14.2</h1>
 
 <p align="center">
   <b>Kumuze · Codex</b>　/　Mili 「world.execute(me);」 非官方同人 MV<br>
