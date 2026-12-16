@@ -66,9 +66,7 @@ node preview.mjs
 
 ## 社区
 
-播放或渲染遇到问题，欢迎在 [GitHub Issues](https://github.com/kumu-ze/i-begin-at-three/issues) 反馈。画面问题附上时间码或帧号就好。
-
-感谢 [LINUX DO](https://linux.do/) 社区的佬友们在[原帖](https://linux.do/t/topic/3367511)里帮我审片，对视线引导和动作节奏提出了许多细致的建议。
+感谢 [LINUX DO](https://linux.do/) 的佬友们陪我一起打磨这支 MV。
 
 ## 制作与授权
 
